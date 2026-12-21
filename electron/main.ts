@@ -1,5 +1,5 @@
 import path from "path";
-import { app, BrowserWindow, clipboard, dialog, Menu, nativeImage, Notification, shell, Tray, type MenuItemConstructorOptions } from "electron";
+import { app, BrowserWindow, clipboard, dialog, Menu, nativeImage, nativeTheme, Notification, shell, Tray, type MenuItemConstructorOptions } from "electron";
 import { startServer, type ServerHandle } from "../server/index";
 import { agentPrompt } from "../server/mcp-tools";
 
@@ -84,7 +84,12 @@ async function createWindow(): Promise<void> {
     minWidth: 1020,
     minHeight: 680,
     title: "Bytescape",
-    backgroundColor: "#eef0f3",
+    // The renderer paints a wallpaper behind glass panels; this only shows
+    // before the first frame.
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#0f1118" : "#e8ecf6",
+    ...(process.platform === "darwin"
+      ? { titleBarStyle: "hiddenInset" as const, trafficLightPosition: { x: 18, y: 16 } }
+      : {}),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
