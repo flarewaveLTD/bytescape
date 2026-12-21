@@ -2,28 +2,28 @@
 (function () {
   "use strict";
 
-  const BASE = "https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.1/";
+  const BASE = "https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.2/";
   const BUILDS = {
     mac: {
       label: "macOS",
-      file: "Bytescape-1.4.1-arm64.dmg",
-      size: "105 MB",
-      alt: { name: ".zip", file: "Bytescape-1.4.1-arm64-mac.zip" },
-      note: "For Macs with Apple Silicon, signed and notarized by Apple. Version 1.4.1, free and open source."
+      file: "Bytescape-1.4.2-arm64.dmg",
+      size: "115 MB",
+      alt: { name: ".zip", file: "Bytescape-1.4.2-arm64-mac.zip" },
+      note: "For Macs with Apple Silicon, signed and notarized by Apple. Version 1.4.2, free and open source."
     },
     windows: {
       label: "Windows",
-      file: "Bytescape-1.4.1.exe",
-      size: "84 MB",
+      file: "Bytescape-1.4.2.exe",
+      size: "106 MB",
       alt: null,
-      note: "For 64-bit Windows. A single portable file, nothing to install. Version 1.4.1, free and open source."
+      note: "For 64-bit Windows. A single portable file, nothing to install. Version 1.4.2, free and open source."
     },
     linux: {
       label: "Linux",
-      file: "Bytescape-1.4.1.AppImage",
-      size: "111 MB",
-      alt: { name: ".tar.gz", file: "bytescape-1.4.1.tar.gz" },
-      note: "For 64-bit Linux. Version 1.4.1, free and open source."
+      file: "Bytescape-1.4.2.AppImage",
+      size: "121 MB",
+      alt: { name: ".tar.gz", file: "bytescape-1.4.2.tar.gz" },
+      note: "For 64-bit Linux. Version 1.4.2, free and open source."
     }
   };
 

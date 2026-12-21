@@ -73,6 +73,23 @@ function showWindow(): void {
   createWindow().catch((error: Error) => dialog.showErrorBox("Startup failed", error.stack || error.message || String(error)));
 }
 
+function isWebLink(url: string): boolean {
+  try {
+    const { protocol } = new URL(url);
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function sameOrigin(url: string, base: string): boolean {
+  try {
+    return new URL(url).origin === new URL(base).origin;
+  } catch {
+    return false;
+  }
+}
+
 async function createWindow(): Promise<void> {
   if (!serverHandle) {
     serverHandle = await startAppServer();
@@ -97,12 +114,20 @@ async function createWindow(): Promise<void> {
     }
   });
 
+  // Links open in the default browser, and only web links: a file:, smb: or custom
+  // scheme URL from page content must never reach the OS.
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    if (isWebLink(url)) shell.openExternal(url);
     return { action: "deny" };
   });
+  const appUrl = serverHandle.url;
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    if (sameOrigin(url, appUrl)) return;
+    event.preventDefault();
+    if (isWebLink(url)) shell.openExternal(url);
+  });
 
-  await mainWindow.loadURL(serverHandle.url);
+  await mainWindow.loadURL(appUrl);
 }
 
 app
