@@ -260,6 +260,29 @@ h1 {
   width: 100%;
 }
 
+.hero-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(20, 24, 40, 0.28);
+  background: #0c0d11;
+}
+
+.hero-still {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video {
+    display: none;
+  }
+
+  .hero-still {
+    display: block;
+  }
+}
+
 /* Download picker */
 .get {
   margin-top: 8px;
@@ -328,6 +351,36 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 20px;
+}
+
+.signed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f8a5b;
+  background: color-mix(in srgb, #2f9e6b 14%, transparent);
+  border: 1px solid color-mix(in srgb, #2f9e6b 35%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  .signed {
+    color: #5fd39c;
+  }
+}
+
+.signed[hidden] {
+  display: none;
+}
+
+.signed-sm {
+  margin-left: 8px;
+  padding: 1px 8px;
+  font-size: 12px;
+  vertical-align: 1px;
 }
 
 .get-file {

@@ -2,28 +2,28 @@
 (function () {
   "use strict";
 
-  const BASE = "https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/";
+  const BASE = "https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.1/";
   const BUILDS = {
     mac: {
       label: "macOS",
-      file: "Bytescape-1.3.1-arm64.dmg",
-      size: "104 MB",
-      alt: { name: ".zip", file: "Bytescape-1.3.1-arm64-mac.zip" },
-      note: "For Macs with Apple Silicon. Version 1.3.1, free and open source."
+      file: "Bytescape-1.4.1-arm64.dmg",
+      size: "105 MB",
+      alt: { name: ".zip", file: "Bytescape-1.4.1-arm64-mac.zip" },
+      note: "For Macs with Apple Silicon, signed and notarized by Apple. Version 1.4.1, free and open source."
     },
     windows: {
       label: "Windows",
-      file: "Bytescape-1.3.1.exe",
+      file: "Bytescape-1.4.1.exe",
       size: "84 MB",
       alt: null,
-      note: "For 64-bit Windows. A single portable file, nothing to install. Version 1.3.1, free and open source."
+      note: "For 64-bit Windows. A single portable file, nothing to install. Version 1.4.1, free and open source."
     },
     linux: {
       label: "Linux",
-      file: "Bytescape-1.3.1.AppImage",
+      file: "Bytescape-1.4.1.AppImage",
       size: "111 MB",
-      alt: { name: ".tar.gz", file: "bytescape-1.3.1.tar.gz" },
-      note: "For 64-bit Linux. Version 1.3.1, free and open source."
+      alt: { name: ".tar.gz", file: "bytescape-1.4.1.tar.gz" },
+      note: "For 64-bit Linux. Version 1.4.1, free and open source."
     }
   };
 
@@ -40,6 +40,7 @@
   const button = document.getElementById("get-button");
   const fileLine = document.getElementById("get-file");
   const note = document.getElementById("get-note");
+  const signed = document.getElementById("get-signed");
   const radios = document.querySelectorAll('.platforms input[name="os"]');
   const legend = document.querySelector(".platforms legend");
   const detected = detect();
@@ -59,6 +60,7 @@
     }
 
     note.textContent = build.note;
+    signed.hidden = os !== "mac";
 
     radios.forEach((radio) => {
       radio.checked = radio.value === os;

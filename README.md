@@ -1,23 +1,25 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/analyze-dark.png">
-    <img src="assets/screenshots/analyze-light.png" alt="Bytescape showing a 352 GB drive as a treemap: Movies, Library and Applications are the largest folders, with 32.5 GB suggested for cleanup" width="880">
+    <img src="assets/screenshots/analyze-light.png" alt="Bytescape showing a 330 GB drive as a treemap: Movies, Library and Applications are the largest folders, with 46.2 GB suggested for cleanup" width="880">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1-arm64.dmg"><img src="assets/download-macos.svg" alt="Download for macOS (Apple Silicon, .dmg)" width="230"></a>
-  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1.exe"><img src="assets/download-windows.svg" alt="Download for Windows (x64, portable .exe)" width="230"></a>
-  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1.AppImage"><img src="assets/download-linux.svg" alt="Download for Linux (x64, AppImage)" width="230"></a>
+  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.1/Bytescape-1.4.1-arm64.dmg"><img src="assets/download-macos.svg" alt="Download for macOS (Apple Silicon, .dmg)" width="230"></a>
+  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.1/Bytescape-1.4.1.exe"><img src="assets/download-windows.svg" alt="Download for Windows (x64, portable .exe)" width="230"></a>
+  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.1/Bytescape-1.4.1.AppImage"><img src="assets/download-linux.svg" alt="Download for Linux (x64, AppImage)" width="230"></a>
 </p>
 <p align="center">
   <a href="https://github.com/flarewaveLTD/bytescape/releases/latest"><img src="assets/download-all.svg" alt="All downloads and versions" width="170"></a>
-  <br><sub>v1.3.1 · unsigned builds, see the <a href="#download">install notes</a> for the first launch</sub>
+  <br><sub>v1.4.1 · signed and notarized for macOS, see the <a href="#download">install notes</a> for Windows and Linux</sub>
 </p>
 
 # Bytescape
 
 See what is eating your disk. Bytescape scans a folder or a whole drive, draws it as a treemap, and lets you send the big stuff to Trash without leaving the app.
+
+https://github.com/user-attachments/assets/82311ce5-e2ff-47da-8717-068220111ab0
 
 ## Features
 
@@ -25,7 +27,7 @@ See what is eating your disk. Bytescape scans a folder or a whole drive, draws i
 - **Fast scans, honest sizes.** Directory listing runs on worker threads; about two million files take a minute. Sizes are space on disk, and on macOS a scan of `/` counts firmlinked folders once.
 - **Cleanup suggestions.** Old node_modules, git-ignored build output, tool caches (Xcode, Gradle, npm, Homebrew, pip), duplicates (confirmed byte for byte), old archives and logs are listed for you to review before anything moves to Trash. Move to Trash has a 6 second undo, and the treemap, folder sizes and totals update the moment you click.
 - **Breakdown by file type.** Find every video, disk image or archive across the scan.
-- **For agents.** An optional read-only MCP endpoint lets AI tools ask what is using your space.
+- **For agents.** A read-only MCP endpoint, off by default and reachable only from your computer, lets AI tools ask what is using your space.
 - **Private.** Everything runs locally. Scanning is read-only, and nothing about your files leaves your machine. Saved scan data is deleted a day after the scan by default (or on quit, or after 3 or 7 days).
 
 <table>
@@ -51,17 +53,16 @@ See what is eating your disk. Bytescape scans a folder or a whole drive, draws i
 
 ## Download
 
-Download the current version (1.3.1) directly, or browse all versions on [Releases](https://github.com/flarewaveLTD/bytescape/releases):
+Download the current version (1.4.1) directly, or browse all versions on [Releases](https://github.com/flarewaveLTD/bytescape/releases):
 
 | Platform | Download |
 | --- | --- |
-| macOS (Apple Silicon) | [Bytescape-1.3.1-arm64.dmg](https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1-arm64.dmg) or [.zip](https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1-arm64-mac.zip) |
-| Windows (x64) | [Bytescape-1.3.1.exe](https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1.exe) (portable, no install) |
-| Linux (x64) | [Bytescape-1.3.1.AppImage](https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1.AppImage) or [bytescape-1.3.1.tar.gz](https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/bytescape-1.3.1.tar.gz) |
+| macOS (Apple Silicon) | [Bytescape-1.4.1-arm64.dmg](https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.1/Bytescape-1.4.1-arm64.dmg) or [.zip](https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.1/Bytescape-1.4.1-arm64-mac.zip) |
+| Windows (x64) | [Bytescape-1.4.1.exe](https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.1/Bytescape-1.4.1.exe) (portable, no install) |
+| Linux (x64) | [Bytescape-1.4.1.AppImage](https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.1/Bytescape-1.4.1.AppImage) or [bytescape-1.4.1.tar.gz](https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.1/bytescape-1.4.1.tar.gz) |
 
-The builds are not signed yet:
+The macOS build is signed with a Developer ID and notarized by Apple, so it opens like any other app. The Windows and Linux builds are not signed yet:
 
-- **macOS** blocks the first launch. Right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine /Applications/Bytescape.app`.
 - **Windows** SmartScreen may warn: choose **More info**, then **Run anyway**.
 - **Linux**: make the AppImage executable with `chmod +x Bytescape-*.AppImage`.
 
