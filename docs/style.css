@@ -502,6 +502,11 @@ h3 {
   color: var(--fg-3);
 }
 
+.foot-links {
+  display: inline-flex;
+  gap: 20px;
+}
+
 .foot-row {
   display: flex;
   flex-wrap: wrap;
