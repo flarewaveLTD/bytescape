@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bytescape: see what is eating your disk</title>
+  <meta name="description" content="Bytescape scans a folder or a whole drive, draws it as a treemap and helps you find what takes the space. Free and open source for macOS, Windows and Linux.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Bytescape: see what is eating your disk">
+  <meta property="og:description" content="A free, open source disk space visualizer for macOS, Windows and Linux.">
+  <meta property="og:image" content="img/analyze-dark.webp">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/JetBrainsMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./" aria-label="Bytescape home">
+        <img src="icon.svg" width="28" height="28" alt="">
+        <span>Bytescape</span>
+      </a>
+      <nav class="top-nav" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/flarewaveLTD/bytescape">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero-copy">
+          <h1 id="hero-title">See what is eating your disk.</h1>
+          <p class="lede">Bytescape scans a folder or a whole drive and shows it as a map of what takes the space. Find the biggest things, then move them to Trash without leaving the app.</p>
+        </div>
+
+        <div class="get" id="get">
+          <fieldset class="platforms">
+            <legend>Choose your system</legend>
+            <div class="segments">
+              <label><input type="radio" name="os" value="mac" checked><span>macOS</span></label>
+              <label><input type="radio" name="os" value="windows"><span>Windows</span></label>
+              <label><input type="radio" name="os" value="linux"><span>Linux</span></label>
+            </div>
+          </fieldset>
+          <div class="get-row">
+            <a class="btn btn-primary" id="get-button" href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1-arm64.dmg">Download for macOS</a>
+            <p class="get-file" id="get-file" aria-live="polite">Bytescape-1.3.1-arm64.dmg, 104 MB. Also as <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1-arm64-mac.zip">.zip</a>.</p>
+          </div>
+          <p class="fine" id="get-note">For Macs with Apple Silicon. Version 1.3.1, free and open source.</p>
+        </div>
+
+        <figure class="hero-shot">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="img/analyze-dark.webp">
+            <img class="shot" src="img/analyze-light.webp" width="1600" height="1041" fetchpriority="high" alt="Bytescape showing a 352 GB drive as a treemap, with Movies, Library and Applications as the largest folders">
+          </picture>
+          <figcaption>Bytescape after scanning a 352 GB drive. Click any folder to look inside it.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="features wrap" id="features" aria-labelledby="features-title">
+      <h2 id="features-title" class="visually-hidden">Features</h2>
+
+      <article class="feature">
+        <div class="feature-text">
+          <h3>A plain list when you just want answers</h3>
+          <p>Simple mode shows the biggest folders first. Open any of them, show a file in Finder or Explorer, or copy its full path. Scripts and apps are shown in their folder, never launched.</p>
+        </div>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="img/simple-dark.webp">
+          <img class="shot" src="img/simple-light.webp" width="1600" height="1041" loading="lazy" alt="Simple mode listing the biggest folders, each with Open and Copy path buttons">
+        </picture>
+      </article>
+
+      <dl class="facts">
+        <div>
+          <dt>Fast scans, honest sizes</dt>
+          <dd>About two million files take a minute. Sizes are space on disk, the way Finder and <code>du</code> count it, and a scan of <code>/</code> on a Mac counts firmlinked folders once.</dd>
+        </div>
+        <div>
+          <dt>Every file of a kind</dt>
+          <dd>Break the scan down by type to find every video, disk image or archive, wherever it is.</dd>
+        </div>
+        <div>
+          <dt>Stays on your machine</dt>
+          <dd>Scanning is read-only and nothing about your files leaves your computer. Saved scan data is deleted a day after the scan, or sooner if you choose.</dd>
+        </div>
+        <div>
+          <dt>Answers for your AI tools</dt>
+          <dd>Turn on the read-only MCP endpoint and your coding agent can ask what is using your space.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <h2 id="download-title">Download</h2>
+        <p class="download-lede">Version 1.3.1. Nothing to install on Windows: the app is a single portable file.</p>
+
+        <div class="table-scroll">
+          <table class="files">
+            <thead>
+              <tr><th scope="col">System</th><th scope="col">File</th><th scope="col">Size</th></tr>
+            </thead>
+            <tbody>
+              <tr data-os="mac">
+                <th scope="row">macOS, Apple Silicon</th>
+                <td><a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1-arm64.dmg">Bytescape-1.3.1-arm64.dmg</a> or <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1-arm64-mac.zip">.zip</a></td>
+                <td>104 MB</td>
+              </tr>
+              <tr data-os="windows">
+                <th scope="row">Windows, x64</th>
+                <td><a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1.exe">Bytescape-1.3.1.exe</a></td>
+                <td>84 MB</td>
+              </tr>
+              <tr data-os="linux">
+                <th scope="row">Linux, x64</th>
+                <td><a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/Bytescape-1.3.1.AppImage">Bytescape-1.3.1.AppImage</a> or <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/bytescape-1.3.1.tar.gz">.tar.gz</a></td>
+                <td>111 MB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="first-launch">
+          <h3>First launch</h3>
+          <p>The builds are not signed yet, so your system asks once before opening them.</p>
+          <ul>
+            <li><strong>macOS:</strong> right-click the app and choose Open, or run <code>xattr -dr com.apple.quarantine /Applications/Bytescape.app</code>.</li>
+            <li><strong>Windows:</strong> if SmartScreen warns, choose More info, then Run anyway.</li>
+            <li><strong>Linux:</strong> make the AppImage executable with <code>chmod +x Bytescape-1.3.1.AppImage</code>.</li>
+          </ul>
+          <p>Checksums and older versions are on the <a href="https://github.com/flarewaveLTD/bytescape/releases">releases page</a>. To build it yourself, see the <a href="https://github.com/flarewaveLTD/bytescape#build-from-source">readme</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <span>Bytescape is free and open source under the MIT license.</span>
+      <a href="https://github.com/flarewaveLTD/bytescape">Source and issues on GitHub</a>
+    </div>
+  </footer>
+
+  <script src="download.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+// Picks the build for this computer and lets the visitor switch systems.
+(function () {
+  "use strict";
+
+  const BASE = "https://github.com/flarewaveLTD/bytescape/releases/download/v1.3.1/";
+  const BUILDS = {
+    mac: {
+      label: "macOS",
+      file: "Bytescape-1.3.1-arm64.dmg",
+      size: "104 MB",
+      alt: { name: ".zip", file: "Bytescape-1.3.1-arm64-mac.zip" },
+      note: "For Macs with Apple Silicon. Version 1.3.1, free and open source."
+    },
+    windows: {
+      label: "Windows",
+      file: "Bytescape-1.3.1.exe",
+      size: "84 MB",
+      alt: null,
+      note: "For 64-bit Windows. A single portable file, nothing to install. Version 1.3.1, free and open source."
+    },
+    linux: {
+      label: "Linux",
+      file: "Bytescape-1.3.1.AppImage",
+      size: "111 MB",
+      alt: { name: ".tar.gz", file: "bytescape-1.3.1.tar.gz" },
+      note: "For 64-bit Linux. Version 1.3.1, free and open source."
+    }
+  };
+
+  function detect() {
+    const ua = navigator.userAgent.toLowerCase();
+    if (/iphone|ipad|ipod|android/.test(ua)) return null;
+    const platform = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
+    if (platform.includes("mac") || ua.includes("mac os")) return "mac";
+    if (platform.includes("win") || ua.includes("windows")) return "windows";
+    if (platform.includes("linux") || ua.includes("linux") || ua.includes("x11")) return "linux";
+    return null;
+  }
+
+  const button = document.getElementById("get-button");
+  const fileLine = document.getElementById("get-file");
+  const note = document.getElementById("get-note");
+  const radios = document.querySelectorAll('.platforms input[name="os"]');
+  const legend = document.querySelector(".platforms legend");
+  const detected = detect();
+
+  function select(os) {
+    const build = BUILDS[os];
+    button.href = BASE + build.file;
+    button.textContent = "Download for " + build.label;
+
+    fileLine.textContent = build.file + ", " + build.size + ".";
+    if (build.alt) {
+      fileLine.append(" Also as ");
+      const link = document.createElement("a");
+      link.href = BASE + build.alt.file;
+      link.textContent = build.alt.name;
+      fileLine.append(link, ".");
+    }
+
+    note.textContent = build.note;
+
+    radios.forEach((radio) => {
+      radio.checked = radio.value === os;
+    });
+    document.querySelectorAll(".files tr[data-os]").forEach((row) => {
+      row.classList.toggle("is-you", row.dataset.os === detected);
+    });
+  }
+
+  radios.forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (radio.checked) select(radio.value);
+    });
+  });
+
+  if (detected) legend.textContent = "Your system: " + BUILDS[detected].label + ". Pick another if you need it.";
+  select(detected || "mac");
+})();
