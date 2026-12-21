@@ -211,4 +211,6 @@ body {
 .files-modal,
 .storage-modal {
   border-radius: 22px;
+  /* Dialogs sit over a busy map: keep them nearly opaque so text stays easy to read. */
+  background: color-mix(in oklab, var(--surface) 30%, var(--bg));
 }
