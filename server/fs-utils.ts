@@ -36,9 +36,12 @@ function loadScanRoot(): string {
   return typeof scanRoot === "string" && path.isAbsolute(scanRoot) ? scanRoot : DEFAULT_SCAN_ROOT;
 }
 
-/** Read per call so the stdio MCP process picks up a toggle made in the app. */
+/**
+ * Off until the user turns it on in For agents. Read per call so the stdio MCP
+ * process picks up a toggle made in the app.
+ */
 export function isMcpEnabled(): boolean {
-  return readSettings().mcpEnabled !== false;
+  return readSettings().mcpEnabled === true;
 }
 
 export function setMcpEnabled(enabled: boolean): Promise<void> {
