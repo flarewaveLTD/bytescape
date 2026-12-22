@@ -1,0 +1,69 @@
+# Bytescape
+
+> Bytescape is a free, open source (MIT) disk space analyzer for Mac, Windows and Linux. It shows what takes the space on a disk, biggest first, as a list or a treemap, and helps to clean it up. Made by Flarewave AI Limited. Current version: 2.0.1 (22 December 2026).
+
+- Price: free. No paid version, account, ads or analytics.
+- Systems: Macs with Apple Silicon (not Intel), 64-bit Windows 10 and 11, 64-bit Linux from Ubuntu 22.04 or Debian 12 on.
+- Size: 5 MB on Mac, 15 MB on Windows, 81 MB as a Linux AppImage or 6 MB as a .deb.
+- Signing: the Mac app is signed and notarized by Apple (team 6YLH235G4V). The Windows and Linux files are not signed yet, so Windows SmartScreen may warn: More info, then Run anyway.
+- Privacy: everything runs on the user's computer. Scanning only reads. Scan data is deleted when the app closes, unless the user keeps it longer.
+- Deleting: nothing is deleted by itself. Files the user picks go to the Trash or Recycle Bin.
+
+## What it does
+
+- Biggest folders first, in a plain list (Simple) or a treemap (Advanced)
+- Cleanup suggestions with a reason for each: old build output, node_modules, tool caches (Xcode, Gradle, npm, Homebrew, pip and more), old archives and logs
+- Duplicates: files with exactly the same contents, whatever they are called; one copy always stays
+- Breakdown by file type, with created and last read dates
+- On a Mac, names the folders that macOS hides (iPhone backups, Mail, Messages) and shows how to allow access
+- Ask AI: gives an AI app on the same computer (Claude Code, Codex, Cursor) access to the scan through a local MCP server with a random key. Off by default. It sees names, sizes and dates, never file contents. If the user also allows it, the AI app can ask to move files to Trash, and Bytescape asks the user every time.
+
+## Questions and answers
+
+### Is Bytescape free?
+
+Yes. It is free and open source under the MIT license. There is no paid version, no account and no ads.
+
+### How do I find out what is taking up space on my computer?
+
+Open Bytescape, scan your home folder or a whole disk, and look at the top of the list: the biggest folders come first. Open a folder to see what fills it, or switch to Advanced to see everything as a map, where bigger blocks take more space.
+
+### Is it safe to use?
+
+Scanning only reads. Bytescape deletes nothing by itself: you choose the files, and they go to the Trash or Recycle Bin, so you can put them back. The source code is public. The Mac app is signed and notarized by Apple.
+
+### Why does Windows warn me when I open it?
+
+Windows SmartScreen warns about new apps that are not signed, and the Windows version is not signed yet. Choose More info, then Run anyway. To be sure that your file is the original, compare its checksum first, as described in the next answer.
+
+### How can I check that my download is the original?
+
+Each release lists the SHA-256 checksum of every file on the releases page. Compute it for your file and compare the two. Mac: shasum -a 256 Bytescape-2.0.1-arm64.dmg. Windows: certutil -hashfile Bytescape-2.0.1.exe SHA256. Linux: sha256sum Bytescape-2.0.1.AppImage.
+
+### Does Bytescape send my data anywhere?
+
+No. It has no analytics and does not contact any server. More in the privacy policy.
+
+### Can AI delete my files?
+
+Only if you turn that on, and only after you say yes. It is off by default. When an AI app wants to delete something, Bytescape shows you the list with sizes and asks, every time. Files go to Trash. AI can make mistakes, so check each one.
+
+### Why are some folders on my Mac hidden from it?
+
+macOS keeps folders like iPhone backups, Mail and Messages from every app until you allow it. Bytescape names the folders it could not read and has a button that opens the right settings page, Full Disk Access.
+
+### Which computers does it run on?
+
+Macs with Apple Silicon (M1 or newer), 64-bit Windows 10 and 11, and 64-bit Linux from Ubuntu 22.04 or Debian 12 on. There is no version for Intel Macs.
+
+### Is it an alternative to WinDirStat for Mac and Linux?
+
+Yes. WinDirStat runs on Windows only. Bytescape shows a similar map of your disk on Mac, Windows and Linux, and adds a plain list, cleanup suggestions and a search for duplicate files.
+
+## Links
+
+- [Website and downloads](https://bytescape.flarewave.io/): all current files
+- [Releases](https://github.com/flarewaveLTD/bytescape/releases): every version, with SHA-256 checksums
+- [Source code](https://github.com/flarewaveLTD/bytescape): Rust and Tauri
+- [Privacy policy](https://bytescape.flarewave.io/privacy)
+- [Terms](https://bytescape.flarewave.io/terms)

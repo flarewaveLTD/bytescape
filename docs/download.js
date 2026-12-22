@@ -76,6 +76,18 @@
     });
   });
 
+  const copy = document.getElementById("verify-copy");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById("verify-command").textContent);
+      copy.textContent = "Copied";
+    } catch {
+      getSelection().selectAllChildren(document.getElementById("verify-command"));
+      copy.textContent = "Selected";
+    }
+    setTimeout(() => (copy.textContent = "Copy"), 2000);
+  });
+
   if (detected) legend.textContent = "Your system: " + BUILDS[detected].label + ". Pick another if you need it.";
   select(detected || "mac");
 })();

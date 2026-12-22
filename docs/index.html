@@ -3,15 +3,190 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bytescape: see what is eating your disk</title>
-  <meta name="description" content="Bytescape scans a folder or a whole drive, draws it as a treemap and helps you find what takes the space. Free and open source for macOS, Windows and Linux.">
+  <title>Bytescape: free disk space analyzer for Mac, Windows and Linux</title>
+  <meta name="description" content="See what is eating your disk, as a list or a map, and clean it up: old caches, duplicates, big files. Free and open source, for Mac, Windows and Linux.">
+  <link rel="canonical" href="https://bytescape.flarewave.io/">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="color-scheme" content="light dark">
-  <meta property="og:title" content="Bytescape: see what is eating your disk">
-  <meta property="og:description" content="A free, open source disk space visualizer for macOS, Windows and Linux.">
-  <meta property="og:image" content="img/analyze-dark.webp">
+  <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e20" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bytescape">
+  <meta property="og:url" content="https://bytescape.flarewave.io/">
+  <meta property="og:title" content="Bytescape: free disk space analyzer for Mac, Windows and Linux">
+  <meta property="og:description" content="See what is eating your disk, as a list or a map, and clean it up: old caches, duplicates, big files. Free and open source, for Mac, Windows and Linux.">
+  <meta property="og:image" content="https://bytescape.flarewave.io/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bytescape listing the biggest folders of a disk, with 62.5 GB that can go">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="Bytescape for AI assistants">
+  <link rel="preload" href="img/video-poster.webp" as="image" fetchpriority="high">
   <link rel="preload" href="fonts/JetBrainsMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2.0.1">
+  <link rel="stylesheet" href="style.css?v=2.0.1-2">
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://bytescape.flarewave.io/#maker",
+   "name": "Flarewave AI Limited",
+   "logo": "https://bytescape.flarewave.io/img/icon-512.png"
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://bytescape.flarewave.io/#site",
+   "url": "https://bytescape.flarewave.io/",
+   "name": "Bytescape",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://bytescape.flarewave.io/#maker"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://bytescape.flarewave.io/#app",
+   "name": "Bytescape",
+   "url": "https://bytescape.flarewave.io/",
+   "description": "See what is eating your disk, as a list or a map, and clean it up: old caches, duplicates, big files. Free and open source, for Mac, Windows and Linux.",
+   "applicationCategory": "UtilitiesApplication",
+   "applicationSubCategory": "Disk space analyzer",
+   "operatingSystem": "macOS (Apple Silicon), Windows 10, Windows 11, Linux",
+   "softwareVersion": "2.0.1",
+   "datePublished": "2026-12-22",
+   "downloadUrl": "https://bytescape.flarewave.io/#download",
+   "releaseNotes": "https://github.com/flarewaveLTD/bytescape/releases/tag/v2.0.1",
+   "license": "https://github.com/flarewaveLTD/bytescape/blob/main/LICENSE",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "image": "https://bytescape.flarewave.io/img/og.jpg",
+   "screenshot": [
+    "https://bytescape.flarewave.io/img/simple-light.webp",
+    "https://bytescape.flarewave.io/img/analyze-light.webp"
+   ],
+   "featureList": [
+    "Biggest folders first, as a list or a treemap",
+    "Cleanup suggestions for caches, build output and node_modules",
+    "Duplicate files, compared by contents",
+    "Breakdown by file type",
+    "Optional help from AI apps through a local MCP server",
+    "Everything runs on your own computer"
+   ],
+   "author": {
+    "@id": "https://bytescape.flarewave.io/#maker"
+   },
+   "publisher": {
+    "@id": "https://bytescape.flarewave.io/#maker"
+   },
+   "sameAs": [
+    "https://github.com/flarewaveLTD/bytescape"
+   ]
+  },
+  {
+   "@type": "VideoObject",
+   "name": "Bytescape in one minute",
+   "description": "Scan a disk, see the biggest folders as a list and as a map, clean up, find duplicates and ask an AI app what is safe to delete.",
+   "thumbnailUrl": "https://bytescape.flarewave.io/img/video-poster.webp",
+   "contentUrl": "https://bytescape.flarewave.io/video/bytescape-2.0.mp4",
+   "uploadDate": "2026-12-22T23:00:00+01:00",
+   "duration": "PT54S"
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://bytescape.flarewave.io/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is Bytescape free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. It is free and open source under the MIT license. There is no paid version, no account and no ads."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I find out what is taking up space on my computer?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Open Bytescape, scan your home folder or a whole disk, and look at the top of the list: the biggest folders come first. Open a folder to see what fills it, or switch to Advanced to see everything as a map, where bigger blocks take more space."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is it safe to use?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Scanning only reads. Bytescape deletes nothing by itself: you choose the files, and they go to the Trash or Recycle Bin, so you can put them back. The source code is public. The Mac app is signed and notarized by Apple."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Why does Windows warn me when I open it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Windows SmartScreen warns about new apps that are not signed, and the Windows version is not signed yet. Choose More info, then Run anyway. To be sure that your file is the original, compare its checksum first, as described in the next answer."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How can I check that my download is the original?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Each release lists the SHA-256 checksum of every file on the releases page. Compute it for your file and compare the two. Mac: shasum -a 256 Bytescape-2.0.1-arm64.dmg. Windows: certutil -hashfile Bytescape-2.0.1.exe SHA256. Linux: sha256sum Bytescape-2.0.1.AppImage."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does Bytescape send my data anywhere?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. It has no analytics and does not contact any server. More in the privacy policy."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can AI delete my files?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Only if you turn that on, and only after you say yes. It is off by default. When an AI app wants to delete something, Bytescape shows you the list with sizes and asks, every time. Files go to Trash. AI can make mistakes, so check each one."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Why are some folders on my Mac hidden from it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "macOS keeps folders like iPhone backups, Mail and Messages from every app until you allow it. Bytescape names the folders it could not read and has a button that opens the right settings page, Full Disk Access."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which computers does it run on?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Macs with Apple Silicon (M1 or newer), 64-bit Windows 10 and 11, and 64-bit Linux from Ubuntu 22.04 or Debian 12 on. There is no version for Intel Macs."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is it an alternative to WinDirStat for Mac and Linux?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. WinDirStat runs on Windows only. Bytescape shows a similar map of your disk on Mac, Windows and Linux, and adds a plain list, cleanup suggestions and a search for duplicate files."
+     }
+    }
+   ]
+  }
+ ]
+}
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -25,6 +200,7 @@
       <nav class="top-nav" aria-label="Main">
         <a href="#features">Features</a>
         <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
         <a href="https://github.com/flarewaveLTD/bytescape">GitHub</a>
       </nav>
     </div>
@@ -35,7 +211,7 @@
       <div class="wrap">
         <div class="hero-copy">
           <h1 id="hero-title">See what is eating your disk.</h1>
-          <p class="lede">Bytescape scans a folder or a whole drive and shows it as a map of what takes the space. Find the biggest things, then move them to Trash without leaving the app.</p>
+          <p class="lede">Bytescape is a free disk space analyzer for Mac, Windows and Linux. It shows the biggest folders first, as a list or a map, and helps you get the space back.</p>
         </div>
 
         <div class="get" id="get">
@@ -49,7 +225,7 @@
           </fieldset>
           <div class="get-row">
             <a class="btn btn-primary" id="get-button" href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1-arm64.dmg">Download for macOS</a>
-            <span class="signed" id="get-signed"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.5 2.5 4v4c0 3.2 2.3 5.6 5.5 6.5 3.2-.9 5.5-3.3 5.5-6.5V4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m5.5 8 1.8 1.8L10.8 6.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified by Apple</span>
+            <button type="button" class="signed" id="get-signed" popovertarget="verify"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.5 2.5 4v4c0 3.2 2.3 5.6 5.5 6.5 3.2-.9 5.5-3.3 5.5-6.5V4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m5.5 8 1.8 1.8L10.8 6.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified by Apple</button>
             <p class="get-file" id="get-file" aria-live="polite">Bytescape-2.0.1-arm64.dmg, 5 MB. Also as <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1-arm64-mac.zip">.zip</a>.</p>
           </div>
           <p class="fine" id="get-note">For Macs with Apple Silicon. Version 2.0.1, free and open source.</p>
@@ -120,7 +296,7 @@
             </thead>
             <tbody>
               <tr data-os="mac">
-                <th scope="row">macOS, Apple Silicon <span class="signed signed-sm">Verified by Apple</span></th>
+                <th scope="row">macOS, Apple Silicon <button type="button" class="signed signed-sm" popovertarget="verify">Verified by Apple</button></th>
                 <td><a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1-arm64.dmg">Bytescape-2.0.1-arm64.dmg</a> or <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1-arm64-mac.zip">.zip</a></td>
                 <td>5 MB</td>
               </tr>
@@ -149,15 +325,80 @@
         </div>
       </div>
     </section>
+
+    <section class="faq wrap" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions and answers</h2>
+      <div class="faq-list">
+        <details open>
+          <summary>Is Bytescape free?</summary>
+          <p>Yes. It is free and open source under the MIT license. There is no paid version, no account and no ads.</p>
+        </details>
+        <details>
+          <summary>How do I find out what is taking up space on my computer?</summary>
+          <p>Open Bytescape, scan your home folder or a whole disk, and look at the top of the list: the biggest folders come first. Open a folder to see what fills it, or switch to Advanced to see everything as a map, where bigger blocks take more space.</p>
+        </details>
+        <details>
+          <summary>Is it safe to use?</summary>
+          <p>Scanning only reads. Bytescape deletes nothing by itself: you choose the files, and they go to the Trash or Recycle Bin, so you can put them back. The source code is public. The Mac app is signed and notarized by Apple.</p>
+        </details>
+        <details>
+          <summary>Why does Windows warn me when I open it?</summary>
+          <p>Windows SmartScreen warns about new apps that are not signed, and the Windows version is not signed yet. Choose More info, then Run anyway. To be sure that your file is the original, compare its checksum first, as described in the next answer.</p>
+        </details>
+        <details>
+          <summary>How can I check that my download is the original?</summary>
+          <p>Each release lists the SHA-256 checksum of every file on the <a href="https://github.com/flarewaveLTD/bytescape/releases">releases page</a>. Compute it for your file and compare the two. Mac: <code>shasum -a 256 Bytescape-2.0.1-arm64.dmg</code>. Windows: <code>certutil -hashfile Bytescape-2.0.1.exe SHA256</code>. Linux: <code>sha256sum Bytescape-2.0.1.AppImage</code>.</p>
+        </details>
+        <details>
+          <summary>Does Bytescape send my data anywhere?</summary>
+          <p>No. It has no analytics and does not contact any server. More in the <a href="privacy">privacy policy</a>.</p>
+        </details>
+        <details>
+          <summary>Can AI delete my files?</summary>
+          <p>Only if you turn that on, and only after you say yes. It is off by default. When an AI app wants to delete something, Bytescape shows you the list with sizes and asks, every time. Files go to Trash. AI can make mistakes, so check each one.</p>
+        </details>
+        <details>
+          <summary>Why are some folders on my Mac hidden from it?</summary>
+          <p>macOS keeps folders like iPhone backups, Mail and Messages from every app until you allow it. Bytescape names the folders it could not read and has a button that opens the right settings page, Full Disk Access.</p>
+        </details>
+        <details>
+          <summary>Which computers does it run on?</summary>
+          <p>Macs with Apple Silicon (M1 or newer), 64-bit Windows 10 and 11, and 64-bit Linux from Ubuntu 22.04 or Debian 12 on. There is no version for Intel Macs.</p>
+        </details>
+        <details>
+          <summary>Is it an alternative to WinDirStat for Mac and Linux?</summary>
+          <p>Yes. WinDirStat runs on Windows only. Bytescape shows a similar map of your disk on Mac, Windows and Linux, and adds a plain list, cleanup suggestions and a search for duplicate files.</p>
+        </details>
+      </div>
+      <p class="faq-more">Something else? Ask on <a href="https://github.com/flarewaveLTD/bytescape/issues">GitHub</a>.</p>
+    </section>
   </main>
+
+  <div class="verify" id="verify" popover role="dialog" aria-labelledby="verify-title">
+    <div class="verify-head">
+      <h2 id="verify-title">Verified by Apple: check it yourself</h2>
+      <button type="button" class="verify-close" popovertarget="verify" popovertargetaction="hide" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <p>Apple scanned this version of Bytescape for malware and confirmed who made it: Flarewave AI Limited. Apple calls this notarization. It is an automatic check, not a review by a person.</p>
+    <h3>The easy way</h3>
+    <p>Open Bytescape after downloading it. Your Mac says that Apple checked it for malicious software and none was detected.</p>
+    <h3>In Terminal</h3>
+    <p>With Bytescape in Applications, run this command:</p>
+    <div class="verify-command"><code id="verify-command">spctl -a -vv /Applications/Bytescape.app</code><button type="button" id="verify-copy">Copy</button></div>
+    <p>Your Mac should answer:</p>
+    <pre><samp>/Applications/Bytescape.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Flarewave AI Limited (6YLH235G4V)</samp></pre>
+    <p class="verify-note">If the answer is different, delete the file and download it again from this page.</p>
+  </div>
 
   <footer class="foot">
     <div class="wrap foot-row">
       <span>Bytescape is free and open source under the MIT license.</span>
-      <span class="foot-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:support@flarewave.io">Contact</a><a href="https://github.com/flarewaveLTD/bytescape">Source and issues on GitHub</a></span>
+      <span class="foot-links"><a href="privacy">Privacy</a><a href="terms">Terms</a><a href="https://github.com/flarewaveLTD/bytescape">Source and issues on GitHub</a></span>
     </div>
   </footer>
 
-  <script src="download.js?v=2.0.1"></script>
+  <script defer src="download.js?v=2.0.1-2"></script>
 </body>
 </html>

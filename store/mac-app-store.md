@@ -22,7 +22,7 @@ Connect's; counts are in brackets.
 - **Marketing URL**: https://bytescape.flarewave.io/
 - **Privacy Policy URL**: https://bytescape.flarewave.io/privacy.html
 - **License agreement**: keep Apple's Standard EULA (it already disclaims warranties, "AS IS", and limits liability). Our own terms are at https://bytescape.flarewave.io/terms.html for the direct downloads.
-- **Support contact** (App Review guideline 1.5): the Support URL page links support@flarewave.io and GitHub issues.
+- **Support contact** (App Review guideline 1.5): the Support URL page links GitHub issues, the only point of contact. Check before submitting that Apple accepts it without an email address.
 
 ## Promotional text (170)
 
