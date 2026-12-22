@@ -7,6 +7,7 @@ export function AskAiScreen() {
   /** What the user pastes into an AI app; null while none may read scans. */
   const [message, setMessage] = useState<string | null>(null);
   const [isCopied, setIsCopied] = useState(false);
+  const [mayDelete, setMayDelete] = useState(false);
   const [isTextShown, setIsTextShown] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,7 +21,23 @@ export function AskAiScreen() {
       (caught: Error) => setError(caught.message)
     );
   };
-  useEffect(() => load(api.getAgentMessage(), false), []);
+  useEffect(() => {
+    load(api.getAgentMessage(), false);
+    api.getAgentsMayTrash().then(setMayDelete, () => {});
+  }, []);
+
+  // The message says whether AI may delete, so an older copy of it is out of date.
+  const changeMayDelete = (may: boolean) => {
+    setMayDelete(may);
+    load(
+      api.letAgentsTrash(may).then(() => api.getAgentMessage()),
+      false
+    );
+  };
+  const stop = () => {
+    setMayDelete(false);
+    load(api.stopAgents(), false);
+  };
 
   // With the real key in it, so that copying by hand works too.
   const showText = () => {
@@ -51,10 +68,21 @@ export function AskAiScreen() {
         </li>
         <li>
           <i>3</i>
-          <span>
-            It looks at your scan and tells you what is safe to delete
-            <small className="risk">AI can make mistakes. Check the files before you delete them. You use this at your own risk.</small>
-          </span>
+          <span>It looks at your scan and tells you what is safe to delete</span>
+        </li>
+        <li>
+          <i>4</i>
+          <label>
+            <span>
+              Let AI delete files for you
+              <small>{mayDelete ? "Bytescape asks you first, every time. Files go to Trash." : "Off. You delete the files yourself."}</small>
+              <small className="risk">AI can make mistakes. Check the files before you delete them. You use this at your own risk.</small>
+            </span>
+            <input type="checkbox" role="switch" checked={mayDelete} onChange={(event) => changeMayDelete(event.target.checked)} />
+            <span className={`switch ${mayDelete ? "on" : ""}`}>
+              <span className="switch-knob" />
+            </span>
+          </label>
         </li>
       </ol>
       {copyButton}
@@ -65,7 +93,7 @@ export function AskAiScreen() {
           See what gets copied
         </button>
         {message ? (
-          <button type="button" className="ask-ai-link" onClick={() => load(api.stopAgents(), false)}>
+          <button type="button" className="ask-ai-link" onClick={stop}>
             Turn off AI access
           </button>
         ) : null}

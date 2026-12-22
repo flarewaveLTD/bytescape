@@ -158,6 +158,14 @@ export interface TrashJob {
   freedBytes: number | null;
 }
 
+/** What an AI app wants to move to Trash, if the user says yes. */
+export interface TrashRequest {
+  id: string;
+  bytes: number;
+  /** The biggest first. */
+  items: { path: string; name: string; kind: ScanNode["kind"]; size: number }[];
+}
+
 export type LogLevel = "info" | "scan" | "warn" | "error" | "success";
 
 export interface LogEntry {
@@ -179,7 +187,9 @@ export type AppEvent =
   | { type: "scan-update"; scan: ScanMeta }
   | { type: "scan-deleted"; scanId: string }
   | ({ type: "log" } & LogEntry)
-  | { type: "trash-update"; job: TrashJob };
+  | { type: "trash-update"; job: TrashJob }
+  | { type: "trash-asked"; request: TrashRequest }
+  | { type: "trash-answered"; id: string; job: TrashJob | null };
 
 /** When the saved scan is deleted: on quit, some days after it finished, or when a new one starts. */
 export type KeepScans = "quit" | "1d" | "3d" | "7d" | "next";

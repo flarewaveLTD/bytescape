@@ -282,6 +282,16 @@ impl Scan {
         })
     }
 
+    /// Files and folders by path. Those the scan does not know are left out.
+    pub fn nodes(&self, paths: &[PathBuf]) -> Result<Vec<ScanNode>> {
+        let mut nodes = Vec::new();
+        for (parent, wanted) in by_parent(paths) {
+            let children = self.folder(parent)?.children;
+            nodes.extend(children.into_iter().filter(|child| wanted.contains(OsStr::new(&child.name))));
+        }
+        Ok(nodes)
+    }
+
     /// Every folder. For a big scan these are millions: see `folders_named`.
     pub fn folders(&self) -> Vec<ScanNode> {
         let state = self.state();

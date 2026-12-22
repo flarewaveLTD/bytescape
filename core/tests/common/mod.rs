@@ -64,6 +64,7 @@ impl Fixture {
             settings: self.data.path().join("settings.json"),
             default_scan_root: self.data.path().join("tmp").join(STORE_FOLDER),
             undo_window: Duration::from_millis(100),
+            answer_window: Duration::from_secs(20),
             // Never the real Trash.
             move_to_trash: |files| {
                 files.iter().try_for_each(|path| match path.is_dir() {
@@ -75,9 +76,13 @@ impl Fixture {
     }
 
     pub fn start(&self) -> TestApp {
+        self.start_with(self.setup())
+    }
+
+    pub fn start_with(&self, setup: Setup) -> TestApp {
         let events = Arc::new(Mutex::new(Vec::new()));
         let heard = Arc::clone(&events);
-        let app = App::new(self.setup(), move |event| heard.lock().unwrap().push(event));
+        let app = App::new(setup, move |event| heard.lock().unwrap().push(event));
         app.open_saved();
         TestApp { app: Arc::new(app), events }
     }

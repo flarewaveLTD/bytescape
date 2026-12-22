@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CleanupSuggestion, DuplicateSet, HiddenFolders as HiddenFoldersOfScan, LogEntry, ScanMeta, StartPlace, StorageSettings, TrashJob } from "./types";
+import type { CleanupSuggestion, DuplicateSet, HiddenFolders as HiddenFoldersOfScan, LogEntry, ScanMeta, StartPlace, StorageSettings, TrashJob, TrashRequest } from "./types";
 import * as api from "./api";
 import { applyTheme, loadStoredTheme, storeTheme, systemTheme, type Mode, type Theme, loadShowAiHint, storeHideAiHint } from "./theme";
 import { formatBytes } from "./format";
@@ -13,6 +13,7 @@ import { AskAiScreen } from "./screens/AskAiScreen";
 import { FilesByTypeModal } from "./FilesByTypeModal";
 import { LoadingSheet } from "./components/LoadingSheet";
 import { HiddenFolders } from "./components/HiddenFolders";
+import { AgentTrashDialog } from "./components/AgentTrashDialog";
 import { AskAiHint } from "./components/AskAiHint";
 import { usePaths } from "./usePaths";
 import { StorageDialog, type StoragePrompt } from "./components/StorageDialog";
@@ -50,6 +51,10 @@ export function App() {
   const trashed = usePaths();
   // Latest Trash job update from the server, for the screens that started one.
   const [trashEvent, setTrashEvent] = useState<TrashJob | null>(null);
+  /** What an AI app wants to delete, until the user answers. */
+  const [trashRequest, setTrashRequest] = useState<TrashRequest | null>(null);
+  /** How often that was a yes: then what was found for cleanup is out of date. */
+  const [agentTrashCount, setAgentTrashCount] = useState(0);
 
   const [storage, setStorage] = useState<StorageSettings | null>(null);
   const [storagePrompt, setStoragePrompt] = useState<StoragePrompt | null>(null);
@@ -135,7 +140,7 @@ export function App() {
     return () => {
       isCurrent = false;
     };
-  }, [settledScanId, trashed.clear]);
+  }, [settledScanId, agentTrashCount, trashed.clear]);
 
   useEffect(() => {
     return api.onEvent((event) => {
@@ -145,6 +150,12 @@ export function App() {
         setScans((items) => items.filter((item) => item.id !== event.scanId));
       } else if (event.type === "trash-update") {
         setTrashEvent(event.job);
+      } else if (event.type === "trash-asked") {
+        setTrashRequest(event.request);
+      } else if (event.type === "trash-answered") {
+        setTrashRequest((request) => (request?.id === event.id ? null : request));
+        if (event.job) setAgentTrashCount((count) => count + 1);
+        if (event.job?.error) setError(event.job.error);
       } else {
         setLogs((items) => [...items.slice(-799), event]);
       }
@@ -256,7 +267,9 @@ export function App() {
     storeHideAiHint();
     setShowAiHint(false);
   };
-  const askAiHint = showAiHint && currentScan?.status === "complete" ? <AskAiHint onOpen={() => setScreen("ask-ai")} onDismiss={hideAiHint} /> : null;
+  // Not only for a finished scan: a whole disk takes a while, and a stopped scan has results too.
+  const askAiHint =
+    showAiHint && currentScan && currentScan.status !== "failed" ? <AskAiHint onOpen={() => setScreen("ask-ai")} onDismiss={hideAiHint} /> : null;
 
   return (
     <div className="app-shell">
@@ -331,6 +344,7 @@ export function App() {
           onChanged={storageChanged}
         />
       ) : null}
+      {trashRequest ? <AgentTrashDialog key={trashRequest.id} request={trashRequest} /> : null}
     </div>
   );
 }

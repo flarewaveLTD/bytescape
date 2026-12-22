@@ -8,9 +8,9 @@ use std::{
     sync::Arc,
 };
 
-use bytescape_core::app::App;
+use bytescape_core::{app::App, model::Event};
 use bytescape_mcp::{Tools, message, serve_http};
-use common::Fixture;
+use common::{Fixture, TestApp};
 use rmcp::{RoleClient, ServiceExt, model::CallToolRequestParams, service::RunningService};
 use serde_json::{Value, json};
 use tokio::{
@@ -53,7 +53,7 @@ async fn every_tool_answers() {
     let agent = Agent::of(allowed_app(&fixture)).await;
     let tools = agent.0.list_all_tools().await.unwrap();
     let names: Vec<_> = tools.iter().map(|tool| tool.name.as_ref()).collect();
-    assert_eq!(names.len(), 8);
+    assert_eq!(names.len(), 9);
     assert!(tools.iter().all(|tool| tool.description.is_some()));
     for name in [
         "list_scans",
@@ -65,9 +65,11 @@ async fn every_tool_answers() {
         "cleanup_suggestions",
         "duplicate_files",
     ] {
-        assert!(names.contains(&name) && message("http://x", "key").contains(name), "{name}");
+        assert!(names.contains(&name) && message("http://x", "key", true).contains(name), "{name}");
         agent.call(name, json!({ "query": "movie" })).await.unwrap();
     }
+    assert!(message("http://x", "key", true).contains("move_to_trash"));
+    assert!(!message("http://x", "key", false).contains("move_to_trash"), "not offered while it is off");
 
     assert_eq!(agent.call("get_scan", json!({})).await.unwrap()["files"], 2);
     let folder = agent.call("list_folder", json!({ "path": fixture.path("big"), "limit": 1 })).await.unwrap();
@@ -76,6 +78,46 @@ async fn every_tool_answers() {
         let files = agent.call("largest_files", json!({ "type": category })).await.unwrap();
         assert_eq!(files["matchingFiles"], count, "{category}");
     }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn deletes_only_after_a_yes_in_the_window() {
+    let fixture = Fixture::new(FILES);
+    let test = fixture.start();
+    test.scan_home();
+    test.app.allow_agents();
+    let agent = Agent::of(test.app.clone()).await;
+    let wanted = json!({ "paths": [fixture.path("big/movie.mov")] });
+    let off = agent.call("move_to_trash", wanted.clone()).await.unwrap_err();
+    assert!(off.contains("turned off") && off.contains("another way"), "{off}");
+
+    test.app.let_agents_trash(true);
+    let answer = async |yes: bool| {
+        let known = requests(&test);
+        let (reply, ()) = tokio::join!(agent.call("move_to_trash", wanted.clone()), async {
+            while requests(&test).len() == known.len() {
+                tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+            }
+            assert!(fixture.path("big/movie.mov").exists(), "still there while the user reads");
+            test.app.answer_trash(requests(&test).last().unwrap(), yes);
+        });
+        reply
+    };
+    assert!(answer(false).await.unwrap_err().contains("said no"));
+    assert!(fixture.path("big/movie.mov").exists());
+    let reply = answer(true).await.unwrap();
+    assert_eq!(reply["status"], "in Trash");
+    assert!(reply["bytes"].as_u64().unwrap() >= 90_000);
+    assert!(!fixture.path("big/movie.mov").exists());
+    assert_eq!(agent.call("get_scan", json!({})).await.unwrap()["files"], 1);
+}
+
+fn requests(test: &TestApp) -> Vec<String> {
+    let asked = test.events().into_iter().filter_map(|event| match event {
+        Event::TrashAsked { request } => Some(request.id),
+        _ => None,
+    });
+    asked.collect()
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -115,7 +157,7 @@ async fn http_answers_programs_here_and_no_web_page() {
     let app = allowed_app(&fixture);
     tokio::spawn(serve_http(listener, app.clone()));
     let key = app.agent_key().unwrap();
-    assert!(message("http://x", &key).contains(&key));
+    assert!(message("http://x", &key, false).contains(&key));
 
     let body = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": "get_scan", "arguments": {} } });
     let send = async |headers: &str| {

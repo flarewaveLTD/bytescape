@@ -12,7 +12,10 @@ mod window;
 
 use std::{sync::Arc, thread, time::Duration};
 
-use bytescape_core::app::{App, Setup};
+use bytescape_core::{
+    app::{App, Setup},
+    model::Event,
+};
 use log::LevelFilter;
 use tauri::{Emitter, Manager, RunEvent, Wry, plugin::TauriPlugin};
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind};
@@ -48,7 +51,13 @@ fn run(setup: Setup) {
             }));
             let handle = tauri.handle().clone();
             // Fails only when there is no window left to hear it.
-            let app = Arc::new(App::new(setup, move |event| drop(handle.emit(EVENT, event))));
+            let app = Arc::new(App::new(setup, move |event| {
+                // The user has to see it, wherever they are.
+                if matches!(event, Event::TrashAsked { .. }) {
+                    window::show(&handle);
+                }
+                drop(handle.emit(EVENT, event));
+            }));
             tauri.manage(AgentServer::new(Arc::clone(&app)));
             tauri.manage(Arc::clone(&app));
             window::open(tauri.handle(), app.theme())?;

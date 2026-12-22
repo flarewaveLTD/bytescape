@@ -1,6 +1,8 @@
-//! What the UI and agents receive. Field names match `shared/types.ts`.
+//! What the UI and agents receive. Field names match `src/types.ts`.
 
 use serde::{Deserialize, Serialize};
+
+use crate::agent_trash::TrashRequest;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -184,8 +186,28 @@ pub struct TrashJob {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "type", rename_all = "kebab-case", rename_all_fields = "camelCase")]
 pub enum Event {
-    ScanUpdate { scan: ScanMeta },
-    ScanDeleted { scan_id: String },
-    Log { scan_id: String, at: u64, level: LogLevel, message: String },
-    TrashUpdate { job: TrashJob },
+    ScanUpdate {
+        scan: ScanMeta,
+    },
+    ScanDeleted {
+        scan_id: String,
+    },
+    Log {
+        scan_id: String,
+        at: u64,
+        level: LogLevel,
+        message: String,
+    },
+    TrashUpdate {
+        job: TrashJob,
+    },
+    /// An AI app wants to move files to Trash, and waits for the user's answer.
+    TrashAsked {
+        request: TrashRequest,
+    },
+    /// That is over. What became of the files, or `None` if they stayed.
+    TrashAnswered {
+        id: String,
+        job: Option<TrashJob>,
+    },
 }

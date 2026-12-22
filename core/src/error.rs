@@ -17,6 +17,23 @@ pub enum Error {
     NotInScan(Vec<String>),
     #[error("Wait for the running scan to finish, or stop it first")]
     ScanRunning,
+    // The next ones are for AI apps, which pass them on to the user.
+    #[error(
+        "Deleting is turned off. The user can turn on \"Let AI delete files for you\" in the Ask AI tab of Bytescape. Do not delete the files in another way."
+    )]
+    AgentsMayNotTrash,
+    #[error("Too important to delete for an AI app: {}. Choose single files or folders in there.", first_few(.0))]
+    OffLimits(Vec<String>),
+    #[error("Too many at once. Ask for at most {0} files or folders.")]
+    TooMany(usize),
+    #[error("Bytescape is still waiting for the user to answer the last request")]
+    StillAsking,
+    #[error("The user said no. Nothing was deleted. Do not ask for the same files again.")]
+    UserSaidNo,
+    #[error(
+        "The user did not answer in time. Nothing was deleted. Ask them to look at Bytescape, then try again."
+    )]
+    NoAnswer,
     /// Starting a scan would fill the drive that holds scan data.
     #[error("Not enough free space for scan data in {storage_path}")]
     NotEnoughSpace { storage_path: String, free_bytes: u64, required_bytes: u64 },

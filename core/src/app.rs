@@ -13,6 +13,7 @@ use std::{
 use uuid::Uuid;
 
 use crate::{
+    agent_trash::{self, TrashItem, TrashRequest},
     dates::OwnReads,
     disk,
     error::{Error, Result},
@@ -42,6 +43,8 @@ pub struct Setup {
     pub settings: PathBuf,
     pub default_scan_root: PathBuf,
     pub undo_window: Duration,
+    /// How long an AI app waits for the user. Not longer than such apps wait for us.
+    pub answer_window: Duration,
     pub move_to_trash: MoveToTrash,
 }
 
@@ -53,6 +56,7 @@ impl Setup {
             settings: home.join(".disk-space-visualizer").join("settings.json"),
             default_scan_root: std::env::temp_dir().join(STORE_FOLDER),
             undo_window: Duration::from_secs(6),
+            answer_window: Duration::from_secs(90),
             move_to_trash,
             home,
         })
@@ -69,6 +73,8 @@ pub struct App {
     state: Mutex<State>,
     /// Trash jobs that can still be undone: sending cancels.
     undo: Mutex<HashMap<String, mpsc::Sender<()>>>,
+    /// What an AI app asked for, until the user answers.
+    asked: Mutex<Option<Asked>>,
     /// Set once the saved scans are open.
     opened: OnceLock<()>,
     pub own_reads: OwnReads,
@@ -81,6 +87,13 @@ struct State {
     /// What an AI app has to know to read scans. `None`: none may. Never saved,
     /// so that closing the app ends all access.
     agent_key: Option<String>,
+    /// Whether an AI app may ask to move files to Trash. Never saved either.
+    agents_may_trash: bool,
+}
+
+struct Asked {
+    id: String,
+    answer: mpsc::Sender<bool>,
 }
 
 impl App {
@@ -90,8 +103,14 @@ impl App {
         Self {
             setup,
             emit: Box::new(emit),
-            state: Mutex::new(State { settings, scans: Vec::new(), agent_key: None }),
+            state: Mutex::new(State {
+                settings,
+                scans: Vec::new(),
+                agent_key: None,
+                agents_may_trash: false,
+            }),
             undo: Mutex::default(),
+            asked: Mutex::default(),
             opened: OnceLock::new(),
             own_reads: OwnReads::default(),
         }
@@ -222,7 +241,18 @@ impl App {
 
     /// AI apps that had the key need the next one.
     pub fn stop_agents(&self) {
-        self.state().agent_key = None;
+        let mut state = self.state();
+        state.agent_key = None;
+        state.agents_may_trash = false;
+    }
+
+    pub fn agents_may_trash(&self) -> bool {
+        self.state().agents_may_trash
+    }
+
+    /// Lets AI apps ask to move files to Trash. The user still answers each time.
+    pub fn let_agents_trash(&self, may: bool) {
+        self.state().agents_may_trash = may;
     }
 
     /// What the user chose, if anything. Known before the page is, which keeps its own copy.
@@ -322,23 +352,9 @@ impl App {
     /// Moves files to Trash after a moment in which that can be undone. Only what
     /// the scan found can go, whoever asks.
     pub fn trash(self: &Arc<Self>, scan_id: &str, paths: &[String]) -> Result<TrashJob> {
-        let mut files: Vec<_> = paths.iter().map(PathBuf::from).collect();
-        files.sort();
-        files.dedup();
-        let missing = self.scan(scan_id)?.missing(&files)?;
-        if files.is_empty() || !missing.is_empty() {
-            return Err(Error::NotInScan(missing.iter().map(|path| display(path)).collect()));
-        }
+        let files = in_scan(&*self.scan(scan_id)?, paths)?;
         let window = self.setup.undo_window;
-        let mut job = TrashJob {
-            id: Uuid::new_v4().to_string(),
-            scan_id: scan_id.to_owned(),
-            paths: files.iter().map(|path| display(path)).collect(),
-            fires_at: disk::now_ms() + window.as_millis() as u64,
-            status: TrashStatus::Pending,
-            error: None,
-            freed_bytes: None,
-        };
+        let mut job = new_job(scan_id, &files, window);
         let (cancel, cancelled) = mpsc::channel();
         self.undo().insert(job.id.clone(), cancel);
         (self.emit)(Event::TrashUpdate { job: job.clone() });
@@ -380,8 +396,102 @@ impl App {
         }
     }
 
+    /// For an AI app: asks the user, waits for the answer, and moves the files only
+    /// after a yes. No second chance to undo it then; they are in Trash.
+    pub fn ask_to_trash(&self, scan_id: &str, paths: &[String]) -> Result<TrashJob> {
+        let may = || if self.agents_may_trash() { Ok(()) } else { Err(Error::AgentsMayNotTrash) };
+        may()?;
+        let scan = self.scan(scan_id)?;
+        let mut files = in_scan(&scan, paths)?;
+        // They are sorted, so a folder comes before what is in it.
+        files.dedup_by(|file, folder| file.starts_with(folder));
+        if files.len() > agent_trash::MOST_ITEMS {
+            return Err(Error::TooMany(agent_trash::MOST_ITEMS));
+        }
+        let mut items = scan.nodes(&files)?;
+        // Nobody can say how much is in a folder that hides something.
+        let off_limits: Vec<_> = items
+            .iter()
+            .filter(|node| {
+                node.is_hidden
+                    || node.hidden_count > 0
+                    || agent_trash::is_off_limits(Path::new(&node.path), self.home())
+            })
+            .map(|node| node.path.clone())
+            .collect();
+        if !off_limits.is_empty() {
+            return Err(Error::OffLimits(off_limits));
+        }
+        items.sort_by_key(|node| std::cmp::Reverse(node.size));
+        let request = TrashRequest {
+            id: Uuid::new_v4().to_string(),
+            bytes: items.iter().map(|node| node.size).sum(),
+            items: items.into_iter().map(TrashItem::from).collect(),
+        };
+
+        let id = request.id.clone();
+        let (answer, answered) = mpsc::channel();
+        {
+            let mut asked = self.asked();
+            if asked.is_some() {
+                return Err(Error::StillAsking);
+            }
+            *asked = Some(Asked { id: id.clone(), answer });
+        }
+        (self.emit)(Event::TrashAsked { request });
+        let answer = answered.recv_timeout(self.setup.answer_window);
+        self.asked().take_if(|asked| asked.id == id);
+        // Turned off in the meantime is a no as well.
+        let moved = match answer {
+            Ok(true) => may().map(|()| {
+                let mut job = new_job(scan_id, &files, Duration::ZERO);
+                self.move_files(&mut job, &files);
+                job
+            }),
+            Ok(false) => Err(Error::UserSaidNo),
+            Err(_) => Err(Error::NoAnswer),
+        };
+        (self.emit)(Event::TrashAnswered { id, job: moved.as_ref().ok().cloned() });
+        moved
+    }
+
+    /// The user's answer. Nothing happens if nobody waits for it any more.
+    pub fn answer_trash(&self, id: &str, yes: bool) {
+        if let Some(asked) = self.asked().take_if(|asked| asked.id == id) {
+            let _ = asked.answer.send(yes);
+        }
+    }
+
+    fn asked(&self) -> MutexGuard<'_, Option<Asked>> {
+        self.asked.lock().expect("nothing panics while holding this")
+    }
+
     fn undo(&self) -> MutexGuard<'_, HashMap<String, mpsc::Sender<()>>> {
         self.undo.lock().expect("nothing panics while holding this")
+    }
+}
+
+/// Sorted, each once. Only what the scan found is accepted, whoever asks.
+fn in_scan(scan: &Scan, paths: &[String]) -> Result<Vec<PathBuf>> {
+    let mut files: Vec<_> = paths.iter().map(PathBuf::from).collect();
+    files.sort();
+    files.dedup();
+    let missing = scan.missing(&files)?;
+    if files.is_empty() || !missing.is_empty() {
+        return Err(Error::NotInScan(missing.iter().map(|path| display(path)).collect()));
+    }
+    Ok(files)
+}
+
+fn new_job(scan_id: &str, files: &[PathBuf], undo_window: Duration) -> TrashJob {
+    TrashJob {
+        id: Uuid::new_v4().to_string(),
+        scan_id: scan_id.to_owned(),
+        paths: files.iter().map(|path| display(path)).collect(),
+        fires_at: disk::now_ms() + undo_window.as_millis() as u64,
+        status: TrashStatus::Pending,
+        error: None,
+        freed_bytes: None,
     }
 }
 

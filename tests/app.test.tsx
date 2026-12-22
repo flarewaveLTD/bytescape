@@ -66,6 +66,9 @@ function start(changes: Record<string, Answer> = {}) {
     suggestions: () => [suggestion("cache", true), suggestion("old.zip", false)],
     duplicates: () => [FILM, PLAN],
     needs_access: () => false,
+    agents_may_trash: () => false,
+    let_agents_trash: () => null,
+    answer_trash: () => null,
     hidden_folders: () => null,
     file_dates: ({ paths }) => (paths as string[]).map((path) => ({ path, createdAt: 1e12, lastReadAt: 1.1e12 })),
     ...changes
@@ -370,6 +373,7 @@ test("the hint leads to Ask AI, and stays away once closed", async () => {
   await user.click(within(hint).getByText("Ask AI"));
   expect(await screen.findByText("Let AI tell you what to delete")).toBeTruthy();
   expect(screen.getByText(/^AI can make mistakes/)).toBeTruthy();
+  expect((screen.getByRole("switch") as HTMLInputElement).checked).toBe(false);
   expect(screen.queryByText("Turn off AI access")).toBeNull();
   expect(asked("allow_agents")).toEqual([]);
 
@@ -398,6 +402,86 @@ test("the hint leads to Ask AI, and stays away once closed", async () => {
   start();
   await screen.findAllByText("Movies");
   expect(screen.queryByText("Not sure what to delete?")).toBeNull();
+});
+
+test("the hint is there while a scan runs and after it was stopped, not when it failed", async () => {
+  const meta = (status: ScanMeta["status"]): ScanMeta => ({ ...SCAN, status });
+  start({
+    scans: () => [meta("running")],
+    folder: ({ path }) => ({ scan: meta("running"), node: node(path, 6 * MB, "directory"), children: TREE[path] ?? [], errors: [] })
+  });
+  expect(await screen.findByText("Not sure what to delete?")).toBeTruthy();
+  await say({ type: "scan-update", scan: meta("cancelled") });
+  expect(screen.getByText("Not sure what to delete?")).toBeTruthy();
+  await say({ type: "scan-update", scan: meta("failed") });
+  expect(screen.queryByText("Not sure what to delete?")).toBeNull();
+});
+
+test("letting AI delete is a choice, and changes what gets copied", async () => {
+  let may = false;
+  const user = start({
+    agent_message: () => (may ? "you may delete" : "do not delete"),
+    allow_agents: () => "do not delete",
+    stop_agents: () => null,
+    let_agents_trash: ({ may: next }) => void (may = next)
+  });
+  await user.click(await screen.findByTitle("Ask AI"));
+  const lever = screen.getByRole("switch") as HTMLInputElement;
+  await user.click(screen.getByText("Copy message for AI"));
+  await screen.findByText("Copied! Now paste it into your AI app");
+  await user.click(lever);
+  expect(lever.checked).toBe(true);
+  expect(asked("let_agents_trash")).toEqual([{ may: true }]);
+  expect(screen.getByText("Bytescape asks you first, every time. Files go to Trash.")).toBeTruthy();
+  // The one copied before says something else.
+  await screen.findByText("Copy message for AI");
+  await user.click(screen.getByText("See what gets copied"));
+  expect(within(await screen.findByRole("dialog")).getByText("you may delete")).toBeTruthy();
+  await user.click(screen.getByTitle("Close"));
+  await user.click(screen.getByText("Turn off AI access"));
+  expect(lever.checked).toBe(false);
+});
+
+test("nothing AI wants to delete goes without a yes", async () => {
+  const user = start({ open_item: () => null });
+  await screen.findAllByText("Movies");
+  const request = (id: string) => ({
+    id,
+    bytes: 7 * MB,
+    items: [
+      { path: "/home/me/build", name: "build", kind: "directory" as const, size: 6 * MB },
+      { path: "/home/me/old.zip", name: "old.zip", kind: "file" as const, size: MB }
+    ]
+  });
+  await say({ type: "trash-asked", request: request("one") });
+  const dialog = within(screen.getByRole("alertdialog"));
+  expect(dialog.getByText(/these 2 items/).textContent).toContain("7.00 MB");
+  expect(dialog.getByText(/Whole folder/).textContent).toContain("/home/me/build");
+  expect(document.activeElement).toBe(dialog.getByText("No, keep them"));
+  await user.click(dialog.getByTitle("Show old.zip"));
+  expect(asked("open_item")).toEqual([{ path: "/home/me/old.zip", action: "reveal" }]);
+
+  // Not at once: the click may have been for something else. Enter means no.
+  const yes = dialog.getByText("Move to Trash") as HTMLButtonElement;
+  expect(yes.disabled).toBe(true);
+  act(() => dialog.getByText("No, keep them").focus());
+  await user.keyboard("{Enter}");
+  expect(asked("answer_trash")).toEqual([{ id: "one", yes: false }]);
+  await say({ type: "trash-answered", id: "one", job: null });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(asked("suggestions")).toHaveLength(1);
+
+  await say({ type: "trash-asked", request: request("two") });
+  await say({ type: "trash-answered", id: "one", job: null });
+  const second = within(screen.getByRole("alertdialog"));
+  await waitFor(() => expect((second.getByText("Move to Trash") as HTMLButtonElement).disabled).toBe(false), { timeout: 2000 });
+  await user.click(second.getByText("Move to Trash"));
+  expect(asked("answer_trash")[1]).toEqual({ id: "two", yes: true });
+  expect(second.getByText("Moving…")).toBeTruthy();
+  const job: TrashJob = { id: "job", scanId: "scan-1", paths: [], firesAt: 0, status: "committed", error: null, freedBytes: 7 * MB };
+  await say({ type: "trash-answered", id: "two", job });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  await waitFor(() => expect(asked("suggestions")).toHaveLength(2));
 });
 
 test("Ask AI says why it did not work", async () => {

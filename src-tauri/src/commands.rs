@@ -87,7 +87,10 @@ pub fn all() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
         set_theme,
         agent_message,
         allow_agents,
-        stop_agents
+        stop_agents,
+        agents_may_trash,
+        let_agents_trash,
+        answer_trash
     ]
 }
 
@@ -231,7 +234,7 @@ fn set_theme(app: Core<'_>, window: WebviewWindow, theme: Theme) -> Result<()> {
 /// What the user pastes into an AI app. `None` while none may read scans.
 #[tauri::command(async)]
 fn agent_message(app: Core<'_>, server: State<'_, AgentServer>) -> Option<String> {
-    app.agent_key().map(|key| bytescape_mcp::message(&server.url(), &key))
+    app.agent_key().map(|key| bytescape_mcp::message(&server.url(), &key, app.agents_may_trash()))
 }
 
 /// Lets AI apps in that get the message. Copied here, not by the window: a web page
@@ -256,4 +259,20 @@ fn allow_agents(
 fn stop_agents(app: Core<'_>, server: State<'_, AgentServer>) {
     app.stop_agents();
     server.stop();
+}
+
+#[tauri::command(async)]
+fn agents_may_trash(app: Core<'_>) -> bool {
+    app.agents_may_trash()
+}
+
+#[tauri::command(async)]
+fn let_agents_trash(app: Core<'_>, may: bool) {
+    app.let_agents_trash(may);
+}
+
+/// The user's answer to an AI app that wants to delete something.
+#[tauri::command(async)]
+fn answer_trash(app: Core<'_>, id: String, yes: bool) {
+    app.answer_trash(&id, yes);
 }

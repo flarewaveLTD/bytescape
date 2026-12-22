@@ -116,3 +116,10 @@ export const getAgentMessage = () => call<string | null>("agent_message");
 export const allowAgents = (copy: boolean) => call<string | null>("allow_agents", { copy });
 
 export const stopAgents = () => call<null>("stop_agents");
+
+export const getAgentsMayTrash = () => call<boolean>("agents_may_trash");
+
+/** Lets AI apps ask to move files to Trash; the user still answers each time. */
+export const letAgentsTrash = (may: boolean) => call<null>("let_agents_trash", { may });
+
+export const answerTrash = (id: string, yes: boolean) => call<null>("answer_trash", { id, yes });

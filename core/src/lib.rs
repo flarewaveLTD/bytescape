@@ -1,5 +1,6 @@
 //! Scanning, storage and cleanup logic of Bytescape, without any UI.
 
+pub mod agent_trash;
 pub mod app;
 pub mod cleanup;
 pub mod dates;

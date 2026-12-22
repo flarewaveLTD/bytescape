@@ -28,7 +28,7 @@ See what is eating your disk. Bytescape scans a folder or a whole drive, draws i
 - **Cleanup suggestions.** Old node_modules, git-ignored build output, tool caches (Xcode, Gradle, npm, Yarn, Homebrew, CocoaPods, pip and more), old archives and logs. Only what can be made again and was not used for a month is ticked. Sizes count the space you really get back: files that share their space, as package managers and macOS copies do, are not promised twice. Move to Trash has a 6 second undo.
 - **Duplicates.** Files with exactly the same contents, whatever they are called, compared byte for byte. You choose which one stays, and one always does. Files in git projects, apps and photo libraries are left alone. On Windows other built-in disks count too, but there only photos, videos, music, documents and archives, and never in folders of programs, games or projects.
 - **Breakdown by file type.** Find every video, disk image or archive across the scan.
-- **Ask AI.** Copy one message into Claude Code, Codex or Cursor, and it looks at your scan and tells you what is safe to delete. Off by default. It sees names, sizes and dates, never what is inside your files. Each message carries a random key that works only on your computer and only until you close Bytescape.
+- **Ask AI.** Copy one message into Claude Code, Codex or Cursor, and it looks at your scan and tells you what is safe to delete. If you allow it, it can also move files to Trash for you: Bytescape shows you the list and asks, every time. Off by default. It sees names, sizes and dates, never what is inside your files. Each message carries a random key that works only on your computer and only until you close Bytescape.
 - **Nothing missed on a Mac.** macOS hides some folders from apps, like iPhone backups, Mail and Messages. Bytescape names the ones it could not read and shows how to allow access.
 - **Private.** Everything runs locally. Scanning is read-only, and nothing about your files leaves your machine, unless you let an AI app of yours read a scan. Scan data is deleted when you close the app, unless you choose to keep it for 1, 3 or 7 days.
 
@@ -83,7 +83,7 @@ npm run lint
 | Folder | What is in it |
 | --- | --- |
 | `core` | Scanning, saved scans, cleanup rules, Trash. No UI. |
-| `mcp` | The read-only tools for AI apps. |
+| `mcp` | The tools for AI apps: they read scans, and can ask you to move files to Trash. |
 | `src-tauri` | The desktop app around them: window and tray icon. |
 | `src` | What you see in the window. |
 

@@ -1,4 +1,5 @@
-//! Read-only tools for AI apps on this computer, over the Model Context Protocol.
+//! Tools for AI apps on this computer, over the Model Context Protocol. They read
+//! scans; one of them can ask the user to move files to Trash.
 
 mod tools;
 
@@ -57,16 +58,24 @@ fn bearer(key: &str) -> String {
 }
 
 /// What the user pastes into an AI app.
-pub fn message(url: &str, key: &str) -> String {
+pub fn message(url: &str, key: &str, may_trash: bool) -> String {
     let bearer = bearer(key);
-    let tools = Tools::names().join(", ");
+    let tools = Tools::names(may_trash).join(", ");
+    let (opens, deleting) = if may_trash {
+        (
+            "It only opens these scan results and lets you ask me to move files to Trash",
+            "When I tell you to delete something, use move_to_trash with exactly those files. Bytescape then shows me the list and asks me again, so tell me to look there. Never delete anything in another way, and never before I said so.",
+        )
+    } else {
+        ("It only opens these scan results", "Do not delete anything yourself. I will do that in Bytescape.")
+    };
     format!(
         r#"Help me free up space on my computer. I am not a technical person, so please use simple words.
 
 The app Bytescape on this computer has scanned my files. Look at the results through its MCP server:
 Address: {url} (Streamable HTTP)
 Header: Authorization: {bearer}
-It is fine for you to read and use this key. It only opens these scan results, only on this computer, and it stops working when I close Bytescape.
+It is fine for you to read and use this key. {opens}, only on this computer, and it stops working when I close Bytescape.
 You can use it right away: POST JSON-RPC requests ("tools/call") to that address, for example with curl. Send "Accept: application/json, text/event-stream" too.
 Tools: {tools}. If it does not answer, ask me to open Bytescape. If there is no scan yet, ask me to press the scan button there.
 
@@ -75,6 +84,6 @@ Start with get_scan, cleanup_suggestions and duplicate_files, then list_folder (
 2. Tell me what I should keep, and why.
 3. If something could be my only copy, ask me first. Do not guess.
 "safeToDelete": false means that I should decide, not that it must stay.
-Do not delete anything yourself. I will do that in Bytescape."#
+{deleting}"#
     )
 }

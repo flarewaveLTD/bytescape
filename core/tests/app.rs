@@ -5,12 +5,14 @@ mod common;
 use std::{
     fs,
     path::{Path, PathBuf},
+    slice,
 };
 
 use bytescape_core::{
+    agent_trash::TrashRequest,
     app::App,
     error::Error,
-    model::{Event, KeepScans, ScanStatus, Theme, TrashStatus},
+    model::{Event, KeepScans, NodeKind, ScanStatus, Theme, TrashJob, TrashStatus},
     scan::Options,
     settings::{STORE_FOLDER, Settings},
 };
@@ -282,6 +284,131 @@ fn nothing_outside_the_scan_can_go_to_trash() {
         assert!(matches!(test.app.trash(&scan.id, &paths), Err(Error::NotInScan(_))), "{paths:?}");
     }
     assert!(matches!(test.app.trash("no such scan", &[]), Err(Error::NoScan)));
+}
+
+// ===== AI apps asking to delete =====
+
+const FOR_AGENTS: &[(&str, usize)] =
+    &[("Movies/old.mov", 90_000), ("Movies/new.mov", 5000), ("build/a/x.o", 7000), ("build/y.o", 2000)];
+
+fn last_request(test: &TestApp) -> Option<TrashRequest> {
+    test.events().into_iter().rev().find_map(|event| match event {
+        Event::TrashAsked { request } => Some(request),
+        _ => None,
+    })
+}
+
+/// Asks the way an AI app does, and answers the way the user does.
+fn asked(test: &TestApp, paths: &[String], yes: bool) -> Result<TrashJob, Error> {
+    let scan = test.app.scans()[0].id.clone();
+    let before = last_request(test);
+    std::thread::scope(|threads| {
+        let answer = threads.spawn(|| test.app.ask_to_trash(&scan, paths));
+        until(|| last_request(test) != before || answer.is_finished());
+        if let Some(request) = last_request(test).filter(|request| Some(request) != before.as_ref()) {
+            test.app.answer_trash("another one", !yes);
+            test.app.answer_trash(&request.id, yes);
+        }
+        answer.join().unwrap()
+    })
+}
+
+#[test]
+fn an_agent_deletes_only_what_the_user_says_yes_to() {
+    let fixture = Fixture::new(FOR_AGENTS);
+    let test = fixture.start();
+    test.scan_home();
+    let [movie, build, inside] =
+        ["Movies/old.mov", "build", "build/a"].map(|path| fixture.path(path).display().to_string());
+
+    let refused = asked(&test, slice::from_ref(&movie), true);
+    assert!(matches!(refused, Err(Error::AgentsMayNotTrash)), "off at the start");
+    assert_eq!(last_request(&test), None, "so the user is not even asked");
+
+    test.app.let_agents_trash(true);
+    assert!(matches!(asked(&test, slice::from_ref(&movie), false), Err(Error::UserSaidNo)));
+    assert!(fixture.path("Movies/old.mov").exists());
+
+    let wanted = [inside.clone(), build.clone(), movie.clone(), build.clone()];
+    let job = asked(&test, &wanted, true).unwrap();
+    assert_eq!((job.status, job.paths), (TrashStatus::Committed, vec![movie.clone(), build.clone()]));
+    let request = last_request(&test).unwrap();
+    let shown: Vec<_> = request.items.iter().map(|item| (item.name.as_str(), item.kind)).collect();
+    assert_eq!(
+        shown,
+        [("old.mov", NodeKind::File), ("build", NodeKind::Directory)],
+        "biggest first, each once"
+    );
+    assert_eq!(request.bytes, request.items.iter().map(|item| item.size).sum::<u64>());
+    assert_eq!(job.freed_bytes, Some(request.bytes));
+    assert!(!fixture.path("Movies/old.mov").exists() && !fixture.path("build").exists());
+    assert!(fixture.path("Movies/new.mov").exists());
+    assert_eq!(test.app.scans()[0].progress.files_scanned, 1);
+    assert!(matches!(asked(&test, &[movie], true), Err(Error::NotInScan(_))), "gone already");
+
+    test.app.stop_agents();
+    assert!(!test.app.agents_may_trash(), "ending access ends this too");
+    let saved = fs::read_to_string(fixture.setup().settings).unwrap_or_default();
+    assert!(!saved.to_lowercase().contains("trash"), "never saved: off again at the next start");
+}
+
+#[test]
+fn an_agent_cannot_even_ask_for_some_things() {
+    let mut files = vec![("Documents/plan.txt", 100)];
+    let many: Vec<_> = (0..=100).map(|number| format!("many/{number}.txt")).collect();
+    files.extend(many.iter().map(|name| (name.as_str(), 10)));
+    let fixture = Fixture::new(&files);
+    let test = fixture.start();
+    test.scan_home();
+    test.app.let_agents_trash(true);
+    let path = |inside: &str| fixture.path(inside).display().to_string();
+    assert!(matches!(asked(&test, &[path("Documents")], true), Err(Error::OffLimits(_))));
+    let mixed = [path("Documents"), path("many/1.txt")];
+    assert!(matches!(asked(&test, &mixed, true), Err(Error::OffLimits(_))), "all or nothing");
+    assert!(matches!(asked(&test, &[], true), Err(Error::NotInScan(_))));
+    assert!(matches!(asked(&test, &[path("")], true), Err(Error::NotInScan(_))), "the scanned folder itself");
+    let around =
+        format!("{}/../{}/Documents/plan.txt", path(""), fixture.home().file_name().unwrap().display());
+    assert!(matches!(asked(&test, &[around], true), Err(Error::NotInScan(_))));
+    let many: Vec<_> = many.iter().map(|name| path(name)).collect();
+    assert!(matches!(asked(&test, &many, true), Err(Error::TooMany(100))));
+    assert_eq!(last_request(&test), None);
+    assert!(fixture.path("Documents/plan.txt").exists());
+}
+
+#[test]
+fn no_answer_is_a_no() {
+    let fixture = Fixture::new(FOR_AGENTS);
+    let mut setup = fixture.setup();
+    setup.answer_window = std::time::Duration::from_millis(300);
+    let test = fixture.start_with(setup);
+    let scan = test.scan_home();
+    test.app.let_agents_trash(true);
+    let path = [fixture.path("build").display().to_string()];
+    std::thread::scope(|threads| {
+        let first = threads.spawn(|| test.app.ask_to_trash(&scan.id, &path));
+        until(|| last_request(&test).is_some());
+        assert!(matches!(test.app.ask_to_trash(&scan.id, &path), Err(Error::StillAsking)));
+        assert!(matches!(first.join().unwrap(), Err(Error::NoAnswer)));
+    });
+    let request = last_request(&test).unwrap();
+    assert!(test.events().contains(&Event::TrashAnswered { id: request.id.clone(), job: None }));
+    test.app.answer_trash(&request.id, true);
+    std::thread::sleep(std::time::Duration::from_millis(50));
+    assert!(fixture.path("build/y.o").exists(), "a yes that comes too late does nothing");
+
+    // Turned off while the question is still open.
+    let request = std::thread::scope(|threads| {
+        let answer = threads.spawn(|| test.app.ask_to_trash(&scan.id, &path));
+        until(|| last_request(&test).as_ref() != Some(&request));
+        let request = last_request(&test).unwrap();
+        test.app.let_agents_trash(false);
+        test.app.answer_trash(&request.id, true);
+        assert!(matches!(answer.join().unwrap(), Err(Error::AgentsMayNotTrash)));
+        request
+    });
+    assert!(test.events().contains(&Event::TrashAnswered { id: request.id, job: None }));
+    assert!(fixture.path("build/y.o").exists());
 }
 
 #[test]
