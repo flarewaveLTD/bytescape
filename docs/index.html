@@ -11,7 +11,7 @@
   <meta property="og:image" content="img/analyze-dark.webp">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/JetBrainsMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=1.4.2">
+  <link rel="stylesheet" href="style.css?v=2.0.0">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -48,20 +48,20 @@
             </div>
           </fieldset>
           <div class="get-row">
-            <a class="btn btn-primary" id="get-button" href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.2/Bytescape-1.4.2-arm64.dmg">Download for macOS</a>
+            <a class="btn btn-primary" id="get-button" href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0-arm64.dmg">Download for macOS</a>
             <span class="signed" id="get-signed"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.5 2.5 4v4c0 3.2 2.3 5.6 5.5 6.5 3.2-.9 5.5-3.3 5.5-6.5V4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m5.5 8 1.8 1.8L10.8 6.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified by Apple</span>
-            <p class="get-file" id="get-file" aria-live="polite">Bytescape-1.4.2-arm64.dmg, 115 MB. Also as <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.2/Bytescape-1.4.2-arm64-mac.zip">.zip</a>.</p>
+            <p class="get-file" id="get-file" aria-live="polite">Bytescape-2.0.0-arm64.dmg, 5 MB. Also as <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0-arm64-mac.zip">.zip</a>.</p>
           </div>
-          <p class="fine" id="get-note">For Macs with Apple Silicon. Version 1.4.2, free and open source.</p>
+          <p class="fine" id="get-note">For Macs with Apple Silicon. Version 2.0.0, free and open source.</p>
         </div>
 
         <figure class="hero-shot">
-          <video class="hero-video" src="video/bytescape-tour.mp4" poster="img/tour-poster.webp" width="1440" height="900" autoplay muted loop playsinline aria-label="Bytescape tour: Simple mode, then the map in Advanced mode, cleanup suggestions and the file type breakdown"></video>
+          <video class="hero-video" src="video/bytescape-2.0.mp4" poster="img/video-poster.webp" width="1920" height="1080" autoplay muted loop playsinline aria-label="Bytescape tour: scan a disk, see the biggest folders as a list and as a map, clean up, find duplicates and ask your AI app what is safe to delete"></video>
           <picture class="hero-still">
             <source media="(prefers-color-scheme: dark)" srcset="img/analyze-dark.webp">
-            <img class="shot" src="img/analyze-light.webp" width="1600" height="1000" alt="Bytescape showing a 330 GB drive as a treemap, with Movies, Library and Applications as the largest folders">
+            <img class="shot" src="img/analyze-light.webp" width="1760" height="1147" alt="Bytescape showing a 412 GB home folder as a treemap, with Movies, Library and Projects as the largest folders">
           </picture>
-          <figcaption>Bytescape on a 330 GB drive: start with the biggest folders in Simple mode, switch to the map, review cleanup suggestions and see every file type.</figcaption>
+          <figcaption>One minute with Bytescape: the biggest folders as a list or a map, cleanup, duplicates, and your AI app's opinion.</figcaption>
         </figure>
       </div>
     </section>
@@ -76,7 +76,7 @@
         </div>
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="img/simple-dark.webp">
-          <img class="shot" src="img/simple-light.webp" width="1600" height="1000" loading="lazy" alt="Simple mode listing the biggest folders, each with Open and Copy path buttons">
+          <img class="shot" src="img/simple-light.webp" width="1760" height="1147" loading="lazy" alt="Simple mode listing the biggest folders, each with Open and Copy path buttons">
         </picture>
       </article>
 
@@ -86,16 +86,24 @@
           <dd>About two million files take a minute. Sizes are space on disk, the way Finder and <code>du</code> count it, and a scan of <code>/</code> on a Mac counts firmlinked folders once.</dd>
         </div>
         <div>
+          <dt>Cleanup you can check</dt>
+          <dd>Old build output, node_modules and tool caches, each with the reason it is on the list. Only what can be made again and was not used for a month is ticked. Files go to Trash, with undo.</dd>
+        </div>
+        <div>
+          <dt>Files you have twice</dt>
+          <dd>Finds files with exactly the same contents, whatever they are called. You choose which one stays, and one always does.</dd>
+        </div>
+        <div>
           <dt>Every file of a kind</dt>
           <dd>Break the scan down by type to find every video, disk image or archive, wherever it is.</dd>
         </div>
         <div>
-          <dt>Stays on your machine</dt>
-          <dd>Scanning is read-only and nothing about your files leaves your computer. Saved scan data is deleted a day after the scan, or sooner if you choose.</dd>
+          <dt>Ask your AI</dt>
+          <dd>Copy one message into Claude Code, Codex or Cursor, and it tells you what looks safe to delete. Off until you press the button. AI can make mistakes, so check before you delete.</dd>
         </div>
         <div>
-          <dt>Answers for your AI tools</dt>
-          <dd>Turn on the read-only MCP endpoint and your coding agent can ask what is using your space. It is off by default and only answers on your computer.</dd>
+          <dt>Stays on your machine</dt>
+          <dd>Scanning is read-only and nothing about your files leaves your computer, unless you let an AI app of yours read a scan. Scan data is deleted when you close the app, or later if you choose.</dd>
         </div>
       </dl>
     </section>
@@ -103,7 +111,7 @@
     <section class="download" id="download" aria-labelledby="download-title">
       <div class="wrap">
         <h2 id="download-title">Download</h2>
-        <p class="download-lede">Version 1.4.2. Nothing to install on Windows: the app is a single portable file.</p>
+        <p class="download-lede">Version 2.0.0. Nothing to install on Windows: the app is a single portable file.</p>
 
         <div class="table-scroll">
           <table class="files">
@@ -113,18 +121,18 @@
             <tbody>
               <tr data-os="mac">
                 <th scope="row">macOS, Apple Silicon <span class="signed signed-sm">Verified by Apple</span></th>
-                <td><a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.2/Bytescape-1.4.2-arm64.dmg">Bytescape-1.4.2-arm64.dmg</a> or <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.2/Bytescape-1.4.2-arm64-mac.zip">.zip</a></td>
-                <td>115 MB</td>
+                <td><a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0-arm64.dmg">Bytescape-2.0.0-arm64.dmg</a> or <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0-arm64-mac.zip">.zip</a></td>
+                <td>5 MB</td>
               </tr>
               <tr data-os="windows">
                 <th scope="row">Windows, x64</th>
-                <td><a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.2/Bytescape-1.4.2.exe">Bytescape-1.4.2.exe</a></td>
-                <td>106 MB</td>
+                <td><a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0.exe">Bytescape-2.0.0.exe</a></td>
+                <td>15 MB</td>
               </tr>
               <tr data-os="linux">
                 <th scope="row">Linux, x64</th>
-                <td><a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.2/Bytescape-1.4.2.AppImage">Bytescape-1.4.2.AppImage</a> or <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v1.4.2/bytescape-1.4.2.tar.gz">.tar.gz</a></td>
-                <td>121 MB</td>
+                <td><a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0.AppImage">Bytescape-2.0.0.AppImage</a> or <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0-amd64.deb">.deb</a></td>
+                <td>81 MB</td>
               </tr>
             </tbody>
           </table>
@@ -134,8 +142,8 @@
           <h3>First launch</h3>
           <p>The macOS app is signed and notarized by Apple, so it opens like any other app. The Windows and Linux builds are not signed yet, so your system asks once before opening them.</p>
           <ul>
-            <li><strong>Windows:</strong> if SmartScreen warns, choose More info, then Run anyway.</li>
-            <li><strong>Linux:</strong> make the AppImage executable with <code>chmod +x Bytescape-1.4.2.AppImage</code>.</li>
+            <li><strong>Windows:</strong> if SmartScreen warns, choose More info, then Run anyway. The app uses Microsoft WebView2, which is part of Windows 11 and of Windows 10 with its updates.</li>
+            <li><strong>Linux:</strong> make the AppImage executable with <code>chmod +x Bytescape-2.0.0.AppImage</code>, or install the .deb.</li>
           </ul>
           <p>Checksums and older versions are on the <a href="https://github.com/flarewaveLTD/bytescape/releases">releases page</a>. To build it yourself, see the <a href="https://github.com/flarewaveLTD/bytescape#build-from-source">readme</a>.</p>
         </div>
@@ -150,6 +158,6 @@
     </div>
   </footer>
 
-  <script src="download.js?v=1.4.2"></script>
+  <script src="download.js?v=2.0.0"></script>
 </body>
 </html>

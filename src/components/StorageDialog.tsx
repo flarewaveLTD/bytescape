@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { StorageSettings } from "../../shared/types";
+import type { StorageSettings } from "../types";
 import * as api from "../api";
 import { formatBytes } from "../format";
 
@@ -28,7 +28,7 @@ export function StorageDialog({ prompt, onClose, onChanged }: StorageDialogProps
     try {
       let folder: string | null = null;
       if (!useDefault) {
-        folder = (await api.pickFolder("storage")).path;
+        folder = await api.pickFolder("Choose where to save scan data");
         if (!folder) return; // picker cancelled
       }
       onChanged(await api.setStorage(folder));

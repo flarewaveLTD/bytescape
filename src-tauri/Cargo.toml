@@ -1,0 +1,38 @@
+[package]
+name = "bytescape"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "See what is eating your disk: a fast, local treemap disk space analyzer with safe cleanup."
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+log = "0.4.35"
+bytescape-core = { path = "../core" }
+bytescape-mcp = { path = "../mcp" }
+serde = { version = "1.0.228", features = ["derive"] }
+tauri = { version = "2.13.0", features = ["image-png", "tray-icon"] }
+tauri-plugin-clipboard-manager = "2.5.0"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-log = "2.10.2"
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-single-instance = "2.5.5"
+tokio = { version = "1.54.1", features = ["rt"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101.0", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_UI_HiDpi",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[lints]
+workspace = true

@@ -3,10 +3,11 @@ import { App } from "./App";
 import { applyTheme, loadStoredTheme, systemTheme } from "./theme";
 import "./styles/tokens.css";
 import "./styles/app.css";
-import "./styles/glass.css";
+import "./styles/look.css";
+import "./styles/ask-ai.css";
 
-// The desktop app on macOS draws its own title bar area around the traffic lights.
-if (/Electron/.test(navigator.userAgent) && /Mac/.test(navigator.platform)) {
+// On a Mac the app draws its own title bar, around the window buttons.
+if (/Mac/.test(navigator.platform)) {
   document.documentElement.dataset.platform = "mac";
 }
 

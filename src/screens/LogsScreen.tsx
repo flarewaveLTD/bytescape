@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { LogEntry, LogLevel, ScanMeta } from "../../shared/types";
+import type { LogEntry, LogLevel, ScanMeta } from "../types";
 
 interface LogsScreenProps {
   logs: LogEntry[];
@@ -52,10 +52,10 @@ export function LogsScreen({ logs, scan }: LogsScreenProps) {
       </div>
       <div className="logs-body">
         {visibleLogs.length ? (
-          visibleLogs.map((log) => {
+          visibleLogs.map((log, index) => {
             const tag = TAG_STYLE[log.level];
             return (
-              <div key={log.id} className="log-row">
+              <div key={index} className="log-row">
                 <span className="mono log-time">{new Date(log.at).toLocaleTimeString()}</span>
                 <span className="log-tag" style={{ color: tag.color, background: tag.bg }}>
                   {tag.label}

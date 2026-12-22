@@ -1,6 +1,8 @@
 import { useState } from "react";
-import type { KeepScans, ScanMeta, StorageSettings } from "../../shared/types";
+import type { KeepScans, ScanMeta, StorageSettings } from "../types";
+import * as api from "../api";
 import { formatBytes } from "../format";
+import { FolderIcon, PlusIcon } from "../components/icons";
 
 interface ScansScreenProps {
   scans: ScanMeta[];
@@ -41,7 +43,7 @@ export function ScansScreen({ scans, storage, onChangeStorage, onKeepScansChange
       targets.length === 1
         ? `Delete the saved scan of ${targets[0]?.rootPath}? This frees its disk space; your files are not touched.`
         : `Delete ${targets.length} old saved scans? This frees their disk space; your files are not touched.`;
-    if (!window.confirm(message)) return;
+    if (!(await api.confirm(message, "Delete"))) return;
     const ids = targets.map((scan) => scan.id);
     setDeleting((current) => new Set([...current, ...ids]));
     try {
@@ -109,7 +111,7 @@ export function ScansScreen({ scans, storage, onChangeStorage, onKeepScansChange
             }}
           >
             <div className="scan-card-icon">
-              <FolderIcon />
+              <FolderIcon size={18} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="mono scan-card-path">{scan.rootPath}</div>
@@ -156,22 +158,5 @@ export function ScansScreen({ scans, storage, onChangeStorage, onKeepScansChange
         ) : null}
       </div>
     </div>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
-      <line x1={12} y1={5} x2={12} y2={19} />
-      <line x1={5} y1={12} x2={19} y2={12} />
-    </svg>
-  );
-}
-
-function FolderIcon() {
-  return (
-    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-    </svg>
   );
 }

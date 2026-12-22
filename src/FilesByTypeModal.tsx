@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
-import type { FileGroup, FileRecord, FileTypeSummary, ScanMeta } from "../shared/types";
+import type { ExtensionTotal, FileCategory, FileFilter, FileRecord, FileTypes, ScanMeta } from "./types";
 import * as api from "./api";
-import { categoryColor, formatBytes, normalizeExtension } from "./format";
+import { copyText } from "./clipboard";
+import { datesTooltip } from "./components/FileDatesLine";
+import { categoryColor, formatBytes, formatDate, normalizeExtension, timeAgo } from "./format";
+import { useFileDates } from "./useFileDates";
+import { CloseIcon, RescanIcon, SearchIcon, TypesIcon } from "./components/icons";
+
+const FILES_PER_PAGE = 50;
 
 interface FilesByTypeModalProps {
   open: boolean;
@@ -11,114 +17,117 @@ interface FilesByTypeModalProps {
 
 interface GroupFilesState {
   files: FileRecord[];
-  nextOffset: number | null;
   totalCount: number;
   loading: boolean;
   error: string;
 }
 
+function extensionLabel({ extension }: ExtensionTotal): string {
+  return extension ? `.${extension}` : "No extension";
+}
+
 export function FilesByTypeModal({ open, scan, onClose }: FilesByTypeModalProps) {
-  const [activeCat, setActiveCat] = useState("all");
+  const [activeCat, setActiveCat] = useState<FileCategory | null>(null);
   const [query, setQuery] = useState("");
-  const [types, setTypes] = useState<FileTypeSummary[]>([]);
-  const [groups, setGroups] = useState<FileGroup[]>([]);
+  const [types, setTypes] = useState<FileTypes | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [generatedAt, setGeneratedAt] = useState("");
+  const [loadedAt, setLoadedAt] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [groupFiles, setGroupFiles] = useState<Map<string, GroupFilesState>>(new Map());
   const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
     if (!open) return;
-    setActiveCat("all");
+    setActiveCat(null);
     setQuery("");
     setExpanded(new Set());
     setGroupFiles(new Map());
   }, [open, scan?.id]);
+
+  const filter: FileFilter = { category: activeCat ?? undefined, extension: normalizeExtension(query) };
 
   useEffect(() => {
     if (!open || !scan) return;
     let cancelled = false;
     setLoading(true);
     setError("");
-    api
-      .getFileGroups(scan.id, { type: activeCat, q: normalizeExtension(query) })
-      .then((payload) => {
+    const load = async () => {
+      try {
+        const found = await api.getFileTypes(scan.id, filter);
         if (cancelled) return;
-        setTypes(payload.types);
-        setGroups(payload.groups);
-        setGeneratedAt(payload.generatedAt);
-      })
-      .catch((err: Error) => {
-        if (!cancelled) setError(err.message);
-      })
-      .finally(() => {
+        setTypes(found);
+        setLoadedAt(Date.now());
+      } catch (caught) {
+        if (!cancelled) setError((caught as Error).message);
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    };
+    // Every request reads the whole scan, so wait for a pause in typing.
+    const timer = setTimeout(() => void load(), query ? 200 : 0);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [open, scan?.id, activeCat, query, refreshTick]);
 
+  const shownFiles = open ? [...expanded].flatMap((key) => groupFiles.get(key)?.files ?? []) : [];
+  const dates = useFileDates(scan?.id, shownFiles.map((file) => file.path));
+
   if (!open) return null;
 
-  const loadGroupFiles = (group: FileGroup, offset: number) => {
+  const loadGroupFiles = (group: ExtensionTotal, offset: number) => {
     if (!scan) return;
     setGroupFiles((current) => {
       const next = new Map(current);
-      const existing = next.get(group.key) || { files: [], nextOffset: null, totalCount: group.count, loading: false, error: "" };
-      next.set(group.key, { ...existing, loading: true, error: "" });
+      const existing = next.get(group.extension) || { files: [], totalCount: group.count, loading: false, error: "" };
+      next.set(group.extension, { ...existing, loading: true, error: "" });
       return next;
     });
     api
-      .getFileGroupFiles(scan.id, group.key, offset)
-      .then((payload) => {
+      .getFiles(scan.id, { extension: group.extension, exact: true }, offset, FILES_PER_PAGE)
+      .then((found) => {
         setGroupFiles((current) => {
           const next = new Map(current);
-          const existing = next.get(group.key);
-          next.set(group.key, {
-            files: offset > 0 ? [...(existing?.files || []), ...payload.files] : payload.files,
-            nextOffset: payload.nextOffset,
-            totalCount: payload.totalCount,
-            loading: false,
-            error: ""
-          });
+          const before = offset > 0 ? (next.get(group.extension)?.files ?? []) : [];
+          next.set(group.extension, { files: [...before, ...found.files], totalCount: found.count, loading: false, error: "" });
           return next;
         });
       })
       .catch((err: Error) => {
         setGroupFiles((current) => {
           const next = new Map(current);
-          const existing = next.get(group.key);
-          if (existing) next.set(group.key, { ...existing, loading: false, error: err.message });
+          const existing = next.get(group.extension);
+          if (existing) next.set(group.extension, { ...existing, loading: false, error: err.message });
           return next;
         });
       });
   };
 
-  const toggleGroup = (group: FileGroup) => {
+  const toggleGroup = (group: ExtensionTotal) => {
     setExpanded((current) => {
       const next = new Set(current);
-      if (next.has(group.key)) next.delete(group.key);
+      if (next.has(group.extension)) next.delete(group.extension);
       else {
-        next.add(group.key);
-        if (!groupFiles.has(group.key)) loadGroupFiles(group, 0);
+        next.add(group.extension);
+        if (!groupFiles.has(group.extension)) loadGroupFiles(group, 0);
       }
       return next;
     });
   };
 
-  const copyTop10 = async (group?: FileGroup) => {
+  const copyTop10 = async (group: ExtensionTotal) => {
     if (!scan) return;
-    const payload = await api.getTopFiles(scan.id, group ? { key: group.key } : { type: activeCat, q: normalizeExtension(query) });
-    const title = group ? `Top ${payload.files.length} ${group.label} files by size` : `Top ${payload.files.length} files by size`;
-    const lines = [title, ...payload.files.map((file, index) => `${index + 1}. ${file.name} | ${formatBytes(file.size)} | ${file.path}`)];
-    await navigator.clipboard.writeText(lines.join("\n"));
+    const { files } = await api.getFiles(scan.id, { extension: group.extension, exact: true }, 0, 10);
+    const title = `Top ${files.length} ${extensionLabel(group)} files by size`;
+    const lines = [title, ...files.map((file, index) => `${index + 1}. ${file.name} | ${formatBytes(file.size)} | ${file.path}`)];
+    await copyText(lines.join("\n"));
   };
 
-  const allType = types.find((item) => item.type === "all");
-  const visibleTypes = types.length ? types : [{ type: "all" as const, label: "All", count: 0, totalSize: 0 }];
+  const groups = types?.extensions ?? [];
+  const all = types?.all ?? { count: 0, totalSize: 0 };
+  const chips = [{ category: null, label: "All", ...all }, ...(types?.categories ?? [])];
   const maxGroupSize = groups.length ? Math.max(...groups.map((item) => item.totalSize), 1) : 1;
 
   return (
@@ -128,7 +137,7 @@ export function FilesByTypeModal({ open, scan, onClose }: FilesByTypeModalProps)
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <div className="files-modal-icon">
-                <TypesIcon />
+                <TypesIcon size={17} />
               </div>
               <span style={{ fontSize: 18, fontWeight: 700 }}>Files by type</span>
             </div>
@@ -137,15 +146,15 @@ export function FilesByTypeModal({ open, scan, onClose }: FilesByTypeModalProps)
                 {scan?.rootPath}
               </span>
               <span style={{ color: "var(--fg-2)" }}>
-                <b style={{ color: "var(--fg)" }}>{(allType?.count || 0).toLocaleString()}</b> files ·{" "}
-                <b style={{ color: "var(--fg)" }}>{formatBytes(allType?.totalSize || 0)}</b>
+                <b style={{ color: "var(--fg)" }}>{(all.count).toLocaleString()}</b> files ·{" "}
+                <b style={{ color: "var(--fg)" }}>{formatBytes(all.totalSize)}</b>
               </span>
-              {generatedAt ? <span style={{ color: "var(--fg-3)" }}>Snapshot {new Date(generatedAt).toLocaleTimeString()}</span> : null}
+              {loadedAt ? <span style={{ color: "var(--fg-3)" }}>Snapshot {new Date(loadedAt).toLocaleTimeString()}</span> : null}
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "0 0 auto" }}>
             <button type="button" className="btn-secondary" disabled={!scan || loading} onClick={() => setRefreshTick((v) => v + 1)}>
-              <RefreshIcon /> Refresh
+              <RescanIcon size={13} /> Refresh
             </button>
             <button type="button" className="icon-btn" onClick={onClose}>
               <CloseIcon />
@@ -154,15 +163,15 @@ export function FilesByTypeModal({ open, scan, onClose }: FilesByTypeModalProps)
         </div>
 
         <div className="files-modal-chips">
-          {visibleTypes.map((item) => (
+          {chips.map((item) => (
             <button
-              key={item.type}
+              key={item.label}
               type="button"
-              className={`type-chip ${activeCat === item.type ? "active" : ""}`}
-              onClick={() => setActiveCat(item.type)}
+              className={`type-chip ${activeCat === item.category ? "active" : ""}`}
+              onClick={() => setActiveCat(item.category)}
             >
               <span style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 600 }}>
-                <span className="type-chip-dot" style={{ background: item.type === "all" ? "var(--accent)" : categoryColor(item.type) }} />
+                <span className="type-chip-dot" style={{ background: item.category ? categoryColor(item.category) : "var(--accent)" }} />
                 {item.label}
               </span>
               <span style={{ fontSize: 12, fontWeight: 600, opacity: 0.66, marginTop: 6 }}>{formatBytes(item.totalSize)}</span>
@@ -193,19 +202,19 @@ export function FilesByTypeModal({ open, scan, onClose }: FilesByTypeModalProps)
             <span style={{ width: 200 }} />
           </div>
           {groups.map((group) => {
-            const isOpen = expanded.has(group.key);
-            const record = groupFiles.get(group.key);
-            const color = categoryColor(group.type);
+            const isOpen = expanded.has(group.extension);
+            const record = groupFiles.get(group.extension);
+            const color = categoryColor(group.category);
             return (
-              <div key={group.key} className="file-group">
+              <div key={group.extension} className="file-group">
                 <div className="file-group-row" onClick={() => toggleGroup(group)}>
                   <span className="file-group-icon" style={{ background: `${color}24`, color }}>
-                    {group.extension ? group.extension.slice(0, 4).toUpperCase() : "—"}
+                    {group.extension ? group.extension.slice(0, 4).toUpperCase() : "?"}
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 600 }}>{group.label}</div>
-                    <span className="reason-tag" style={{ color, background: `${color}21` }}>
-                      {group.typeLabel}
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{extensionLabel(group)}</div>
+                    <span className="reason-tag">
+                      {group.categoryLabel}
                     </span>
                   </div>
                   <div style={{ width: 96, textAlign: "right" }}>
@@ -241,21 +250,36 @@ export function FilesByTypeModal({ open, scan, onClose }: FilesByTypeModalProps)
                 {isOpen ? (
                   <div className="file-list">
                     {record?.error ? <div className="file-list-note">{record.error}</div> : null}
-                    {(record?.files || []).map((file) => (
-                      <div key={file.path} className="file-list-row">
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <strong style={{ fontSize: 13, fontWeight: 600 }}>{file.name}</strong>
-                          <div className="mono file-list-path">{file.path}</div>
-                        </div>
-                        <span className="mono" style={{ fontSize: 12.5, fontWeight: 600, flex: "0 0 auto" }}>
-                          {formatBytes(file.size)}
-                        </span>
+                    {record?.files.length ? (
+                      <div className="file-list-row file-list-head">
+                        <span style={{ flex: 1 }}>File</span>
+                        <span className="file-list-date">Created</span>
+                        <span className="file-list-date">Last read</span>
+                        <span className="file-list-size">Size</span>
                       </div>
-                    ))}
+                    ) : null}
+                    {(record?.files || []).map((file) => {
+                      const fileDates = dates.get(file.path);
+                      return (
+                        <div key={file.path} className="file-list-row">
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <strong style={{ fontSize: 13, fontWeight: 600 }}>{file.name}</strong>
+                            <div className="mono file-list-path">{file.path}</div>
+                          </div>
+                          <span className="file-list-date" title={datesTooltip(fileDates)}>
+                            {fileDates?.createdAt ? formatDate(fileDates.createdAt) : null}
+                          </span>
+                          <span className="file-list-date" title={datesTooltip(fileDates)}>
+                            {fileDates?.lastReadAt ? timeAgo(fileDates.lastReadAt) : null}
+                          </span>
+                          <span className="mono file-list-size">{formatBytes(file.size)}</span>
+                        </div>
+                      );
+                    })}
                     {record?.loading ? <div className="file-list-note">Loading…</div> : null}
-                    {record?.nextOffset ? (
-                      <button type="button" className="link-btn" onClick={() => loadGroupFiles(group, record.nextOffset as number)}>
-                        Load more ({Math.max(0, record.totalCount - (record.files?.length || 0)).toLocaleString()} remaining)
+                    {record && !record.loading && record.files.length < record.totalCount ? (
+                      <button type="button" className="link-btn" onClick={() => loadGroupFiles(group, record.files.length)}>
+                        Load more ({Math.max(0, record.totalCount - record.files.length).toLocaleString()} remaining)
                       </button>
                     ) : null}
                   </div>
@@ -266,43 +290,5 @@ export function FilesByTypeModal({ open, scan, onClose }: FilesByTypeModalProps)
         </div>
       </div>
     </div>
-  );
-}
-
-function TypesIcon() {
-  return (
-    <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
-      <path d="M3 3v18h18" />
-      <rect x={7} y={12} width={3} height={6} rx={1} />
-      <rect x={12} y={8} width={3} height={10} rx={1} />
-      <rect x={17} y={5} width={3} height={13} rx={1} />
-    </svg>
-  );
-}
-
-function RefreshIcon() {
-  return (
-    <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
-      <path d="M4 12a8 8 0 1 1 2.3 5.6" />
-      <polyline points="4 20 4 14 10 14" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
-      <line x1={6} y1={6} x2={18} y2={18} />
-      <line x1={18} y1={6} x2={6} y2={18} />
-    </svg>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" strokeWidth={2}>
-      <circle cx={11} cy={11} r={7} />
-      <line x1={21} y1={21} x2={16.5} y2={16.5} />
-    </svg>
   );
 }

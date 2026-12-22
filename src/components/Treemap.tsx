@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type RefObject } from "react";
-import type { ScanNode } from "../../shared/types";
+import type { ScanNode } from "../types";
 import { formatBytes, paletteColor } from "../format";
 
 interface LayoutItem {
@@ -10,7 +10,8 @@ interface LayoutItem {
   height: number;
 }
 
-function buildTreemap(nodes: ScanNode[], x: number, y: number, width: number, height: number, output: LayoutItem[] = []): LayoutItem[] {
+/** Splits the box in two by size, over and over, so each item's area matches its share. */
+export function buildTreemap(nodes: ScanNode[], x: number, y: number, width: number, height: number, output: LayoutItem[] = []): LayoutItem[] {
   const visible = nodes.filter((node) => node.size > 0);
   if (!visible.length || width < 2 || height < 2) return output;
   if (visible.length === 1) {
@@ -79,13 +80,13 @@ export function Treemap({ nodes, refEl, onSelect, emptyText }: TreemapProps) {
           {layout.map((item, index) => {
             const show = item.width > 66 && item.height > 40;
             const minDim = Math.min(item.width, item.height);
-            const fontSize = Math.max(11, Math.min(23, minDim / 5.4));
+            const fontSize = Math.max(11, Math.min(23, minDim / 5.4, (item.width * 1.5) / item.node.name.length));
             return (
               <button
                 key={item.node.path}
                 type="button"
                 className="treemap-tile"
-                title={`${item.node.name} · ${formatBytes(item.node.size)}${item.node.kind === "directory" ? " — click to open" : ""}`}
+                title={`${item.node.name} · ${formatBytes(item.node.size)}${item.node.kind === "directory" ? " · click to open" : ""}`}
                 onClick={() => onSelect(item.node)}
                 style={{
                   position: "absolute",
@@ -99,7 +100,7 @@ export function Treemap({ nodes, refEl, onSelect, emptyText }: TreemapProps) {
               >
                 {show ? (
                   <>
-                    <div style={{ fontSize, fontWeight: 700, lineHeight: 1.15, maxWidth: "92%", textAlign: "center" }}>{item.node.name}</div>
+                    <div style={{ fontSize, fontWeight: 700, lineHeight: 1.15, maxWidth: "92%", textAlign: "center", overflow: "hidden", textOverflow: "ellipsis" }}>{item.node.name}</div>
                     {minDim > 58 ? (
                       <div style={{ fontSize: Math.max(10, Math.round(fontSize * 0.72)), fontWeight: 500, opacity: 0.82, marginTop: 3 }}>
                         {formatBytes(item.node.size)}

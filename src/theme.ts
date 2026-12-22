@@ -2,7 +2,7 @@ export type Theme = "light" | "dark";
 export type Mode = "simple" | "advanced";
 
 const THEME_KEY = "diskviz.theme";
-const MODE_KEY = "diskviz.mode";
+const HIDE_AI_HINT_KEY = "diskviz.hideAiHint";
 
 export function loadStoredTheme(): Theme | null {
   const stored = localStorage.getItem(THEME_KEY);
@@ -21,11 +21,10 @@ export function applyTheme(theme: Theme): void {
   document.documentElement.setAttribute("data-theme", theme);
 }
 
-export function loadStoredMode(): Mode | null {
-  const stored = localStorage.getItem(MODE_KEY);
-  return stored === "simple" || stored === "advanced" ? stored : null;
+export function loadShowAiHint(): boolean {
+  return localStorage.getItem(HIDE_AI_HINT_KEY) === null;
 }
 
-export function storeMode(mode: Mode): void {
-  localStorage.setItem(MODE_KEY, mode);
+export function storeHideAiHint(): void {
+  localStorage.setItem(HIDE_AI_HINT_KEY, "yes");
 }

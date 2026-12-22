@@ -1,97 +1,41 @@
 {
   "name": "bytescape",
-  "version": "1.4.2",
-  "description": "See what is eating your disk: a fast, local treemap disk space analyzer with safe cleanup.",
-  "main": "dist-server/electron/main.js",
-  "scripts": {
-    "start": "tsx server/index.ts",
-    "mcp": "tsx server/mcp.ts",
-    "dev": "concurrently -k -n server,client -c blue,green \"tsx watch server/index.ts\" \"vite --host 127.0.0.1\"",
-    "electron:dev": "npm run build && electron .",
-    "typecheck": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.server.json --noEmit",
-    "build": "tsc -p tsconfig.server.json && vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "scan:sample": "tsx server/index.ts --scan .",
-    "dist:win": "npm run build && electron-builder --win portable --x64",
-    "dist:win:arm64": "npm run build && electron-builder --win portable --arm64",
-    "dist:mac": "npm run build && electron-builder --mac dmg zip",
-    "dist:linux": "npm run build && electron-builder --linux AppImage tar.gz"
-  },
-  "keywords": [
-    "disk",
-    "storage",
-    "windows",
-    "macos",
-    "linux",
-    "treemap"
-  ],
+  "version": "2.0.0",
+  "private": true,
   "license": "MIT",
+  "description": "See what is eating your disk: a fast, local treemap disk space analyzer with safe cleanup.",
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "dev:ui": "vite",
+    "build:ui": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "test:ui": "vitest run",
+    "test": "npm run typecheck && npm run test:ui && cargo test --locked",
+    "lint": "cargo fmt --check && cargo clippy --locked --all-targets",
+    "check:deps": "cargo deny check && npm audit && npm audit signatures"
+  },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "dependencies": {
-    "trash": "^10.1.1",
-    "ws": "^8.23.1"
+    "@tauri-apps/api": "^2.13.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/node": "^26.1.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@types/ws": "^8.18.1",
     "@vitejs/plugin-react": "^6.0.2",
-    "concurrently": "^10.0.3",
-    "electron": "^45.6.1",
-    "electron-builder": "^26.0.12",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "tsx": "^4.23.0",
+    "jsdom": "^31.0.1",
     "typescript": "^7.0.2",
-    "vite": "^8.0.14"
-  },
-  "build": {
-    "appId": "io.github.arshtepe.bytescape",
-    "productName": "Bytescape",
-    "directories": {
-      "output": "release",
-      "buildResources": "build"
-    },
-    "files": [
-      "dist/**/*",
-      "dist-server/**/*",
-      "build/tray*.png",
-      "package.json"
-    ],
-    "asar": true,
-    "asarUnpack": [
-      "node_modules/trash/**/*"
-    ],
-    "win": {
-      "icon": "build/icon.png",
-      "target": [
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "${productName}-${version}.${ext}"
-    },
-    "mac": {
-      "icon": "build/icon.icns",
-      "identity": "-",
-      "target": [
-        "dmg",
-        "zip"
-      ]
-    },
-    "linux": {
-      "icon": "build/icon.png",
-      "target": [
-        "AppImage",
-        "tar.gz"
-      ],
-      "category": "Utility"
-    }
+    "vite": "^8.0.14",
+    "vitest": "^5.1.2"
   }
 }

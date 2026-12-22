@@ -11,44 +11,45 @@ export function normalizeExtension(value: string): string {
   return String(value || "").trim().toLowerCase().replace(/^\./, "");
 }
 
-export function monthsAgo(modifiedAt: number | null): number {
-  if (!modifiedAt) return 0;
-  return Math.max(0, Math.round((Date.now() - modifiedAt) / (30 * 24 * 60 * 60 * 1000)));
+export function formatDate(time: number): string {
+  return new Date(time).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
-const PALETTE = [
-  "#5b8def", "#e0709a", "#cf5450", "#7b6ef0", "#9a5cc4", "#2e9e8f", "#57a15a",
-  "#c98a3f", "#4aa6bb", "#b0568a", "#6b7d99", "#3f9d6b", "#d0894a", "#8a83f0"
-];
+export function formatDateTime(time: number): string {
+  return new Date(time).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+/** "today", "3 days ago", "8 months ago". Counts calendar days, so last night is "yesterday". */
+export function timeAgo(time: number, now = Date.now()): string {
+  const midnight = (value: number) => new Date(value).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(now) - midnight(time)) / (24 * 60 * 60 * 1000));
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  const ago = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+  if (days < 31) return ago(days, "day");
+  if (days < 365) return ago(Math.floor(days / 30.44) || 1, "month");
+  return ago(Math.floor(days / 365.25) || 1, "year");
+}
+
+/** How many `--folder-…` colours there are. */
+const FOLDER_COLORS = 9;
 
 export function paletteColor(index: number): string {
-  return PALETTE[((index % PALETTE.length) + PALETTE.length) % PALETTE.length] as string;
+  return `var(--folder-${index % FOLDER_COLORS})`;
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  images: "#5b8def",
-  videos: "#e0709a",
-  audio: "#9a5cc4",
-  archives: "#c98a3f",
-  documents: "#2e9e8f",
-  code: "#7b6ef0",
-  data: "#4aa6bb",
-  apps: "#57a15a",
-  other: "#6b7d99"
+  images: "var(--folder-0)",
+  videos: "var(--folder-1)",
+  audio: "var(--folder-3)",
+  archives: "var(--folder-2)",
+  documents: "var(--folder-6)",
+  code: "var(--folder-5)",
+  data: "var(--folder-7)",
+  apps: "var(--folder-4)",
+  other: "var(--folder-8)"
 };
 
 export function categoryColor(category: string): string {
-  return CATEGORY_COLORS[category] || "#6b7d99";
-}
-
-export function reasonColor(category: "duplicate" | "cache" | "other"): string {
-  if (category === "duplicate") return "#cf5450";
-  if (category === "cache") return "#b0742c";
-  return "#6b7d99";
-}
-
-export function hexToRgba(hex: string, alpha: number): string {
-  const h = hex.replace("#", "");
-  const n = Number.parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+  return CATEGORY_COLORS[category] || "var(--folder-8)";
 }

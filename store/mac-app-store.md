@@ -7,7 +7,7 @@ Connect's; counts are in brackets.
 
 - **Name** (30): Bytescape [9]
 - **Subtitle** (30): See what fills your disk [24]
-- **Bundle ID**: io.flarewave.bytescape (new for the App Store build; the direct-download app keeps io.github.arshtepe.bytescape so existing installs keep their settings)
+- **Bundle ID**: io.flarewave.bytescape
 - **SKU**: bytescape-mac
 - **Primary category**: Utilities
 - **Secondary category**: Developer Tools

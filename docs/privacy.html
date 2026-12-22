@@ -7,7 +7,7 @@
   <meta name="description" content="Bytescape collects no data. Scans run on your computer and nothing about your files leaves it.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.4.2">
+  <link rel="stylesheet" href="style.css?v=2.0.0">
   <style>
     .policy { max-width: 72ch; padding-top: clamp(24px, 5vw, 56px); padding-bottom: 72px; }
     .policy h1 { font-size: clamp(32px, 5vw, 48px); margin-bottom: 12px; }
@@ -32,23 +32,25 @@
 
   <main class="wrap policy">
     <h1>Privacy policy</h1>
-    <p class="updated">Last updated 21 December 2026. Applies to the Bytescape app on macOS, Windows and Linux, including the Mac App Store version.</p>
+    <p class="updated">Last updated 22 December 2026. Applies to the Bytescape app on macOS, Windows and Linux, including the Mac App Store version.</p>
 
     <p>This policy covers the Bytescape app, made by Flarewave AI Limited. The app collects no data about you or your files: it has no accounts, no analytics, no tracking and no advertising.</p>
 
     <h2>What stays on your computer</h2>
     <ul>
-      <li>Scans only read your files. The results are saved on your computer so you can browse them, and are deleted a day after the scan by default, or when you quit, or after the period you choose.</li>
-      <li>Crash reports are written to a local folder and are never sent anywhere.</li>
+      <li>Scans only read your files. The results are saved on your computer while the app is open and are deleted when you close it, or after the period you choose.</li>
+      <li>A log of what the app did, with the folders it scanned and any errors, is written to your computer's folder for temporary files and is never sent anywhere.</li>
       <li>Settings, such as the theme and where scan data is kept, are stored on your computer.</li>
     </ul>
 
     <h2>Network</h2>
-    <p>Bytescape does not contact our servers or any third party. Its window talks to a small server that the app runs on your own computer, reachable only at 127.0.0.1. The same local server can offer a read-only MCP endpoint so AI tools on your computer can ask what uses your disk space. It is off until you turn it on in the app, and it is never reachable from other computers.</p>
+    <p>Bytescape does not contact our servers or any third party.</p>
+
+    <h2>If you use Ask AI</h2>
+    <p>Ask AI is off until you press its button. It then opens a read-only address that only programs on your computer can reach, and copies a message with a random key for it. If you paste that message into an AI app, the app can read the names, sizes and dates in your scan, never what is inside your files. What the AI app does with them, including sending them to the company behind it, is covered by that app's own privacy policy, not this one. Access ends when you turn it off or close Bytescape.</p>
 
     <h2>Files you move to Trash</h2>
     <p>When you choose Move to Trash, Bytescape asks your operating system to move those items to its Trash or Recycle Bin. Nothing is deleted permanently by the app.</p>
-
 
     <h2>Contact</h2>
     <p>Questions about privacy: <a href="mailto:support@flarewave.io">support@flarewave.io</a>, or open an issue on <a href="https://github.com/flarewaveLTD/bytescape/issues">GitHub</a>.</p>

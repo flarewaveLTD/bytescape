@@ -1,149 +1,118 @@
+// Every call to the Rust side; see src-tauri/src/commands.rs.
+import type { Theme } from "./theme";
+import type { HiddenFolders } from "./types";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import type {
-  CleanupResponse,
-  FileGroupsResponse,
-  FilesForGroupResponse,
-  FolderPayload,
-  RootsResponse,
-  ScanMeta,
-  SearchResponse,
-  McpSettings,
+  AppEvent,
+  CleanupSuggestion,
+  DuplicateSet,
+  FileDates,
+  FileFilter,
+  FileTypes,
+  Files,
+  Folder,
   KeepScans,
+  ScanMeta,
+  StartPlace,
   StorageSettings,
-  TopFilesResponse,
-  TrashResponse
-} from "../shared/types";
+  TrashJob
+} from "./types";
+
+interface NotEnoughSpace {
+  storagePath: string;
+  freeBytes: number;
+  requiredBytes: number;
+}
 
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly status: number,
-    readonly payload: Record<string, unknown>
+    readonly notEnoughSpace: NotEnoughSpace | null
   ) {
     super(message);
   }
 }
 
-async function api<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    headers: { "content-type": "application/json" },
-    ...options
-  });
-  const payload = await response.json();
-  if (!response.ok) throw new ApiError(payload.error || "Request failed", response.status, payload);
-  return payload as T;
+async function call<T>(command: string, input?: Record<string, unknown>): Promise<T> {
+  try {
+    return await invoke<T>(command, input);
+  } catch (failure) {
+    if (typeof failure === "string") throw new ApiError(failure, null);
+    const { message, notEnoughSpace } = failure as ApiError;
+    throw new ApiError(message, notEnoughSpace);
+  }
 }
 
-export function getRoots(): Promise<RootsResponse> {
-  return api("/api/roots");
+/** Calls `handle` for everything that happens, until the returned function is called. */
+export function onEvent(handle: (event: AppEvent) => void): () => void {
+  const listening = listen<AppEvent>("bytescape", ({ payload }) => handle(payload));
+  return () => void listening.then((stop) => stop());
 }
 
-export function listScans(): Promise<{ scans: ScanMeta[] }> {
-  return api("/api/scans");
-}
+export const getStartPlaces = () => call<StartPlace[]>("start_places");
 
-export function createScan(input: { rootPath: string; maxDepth: number; includeHidden: boolean }): Promise<{ scan: ScanMeta }> {
-  return api("/api/scans", { method: "POST", body: JSON.stringify(input) });
-}
+export const listScans = () => call<ScanMeta[]>("scans");
 
-export function getScan(scanId: string): Promise<{ scan: ScanMeta }> {
-  return api(`/api/scans/${scanId}`);
-}
+export const startScan = (input: { folder: string; maxDepth: number; includeHidden: boolean }) => call<ScanMeta>("start_scan", input);
 
-export function getFolder(scanId: string, folderPath?: string | null): Promise<FolderPayload> {
-  const query = folderPath ? `?path=${encodeURIComponent(folderPath)}` : "";
-  return api(`/api/scans/${scanId}/children${query}`);
-}
+/** The scan says "cancelled" a moment later, as an event. */
+export const stopScan = (scanId: string) => call<void>("stop_scan", { scanId });
 
-export function searchScan(scanId: string, query: string, limit = 80): Promise<SearchResponse> {
-  return api(`/api/scans/${scanId}/search?q=${encodeURIComponent(query)}&limit=${limit}`);
-}
+export const deleteScan = (scanId: string) => call<void>("delete_scan", { scanId });
 
-export function deleteScan(scanId: string): Promise<{ ok: true }> {
-  return api(`/api/scans/${scanId}`, { method: "DELETE" });
-}
+export const getFolder = (scanId: string, path: string) => call<Folder>("folder", { scanId, path });
 
-export function cancelScan(scanId: string): Promise<{ scan: ScanMeta }> {
-  return api(`/api/scans/${scanId}/cancel`, { method: "POST" });
-}
+export const getCleanupSuggestions = (scanId: string) => call<CleanupSuggestion[]>("suggestions", { scanId });
 
-export function getCleanupSuggestions(scanId: string): Promise<CleanupResponse> {
-  return api(`/api/scans/${scanId}/cleanup`);
-}
+/** Compares whole files, so it can take a while. */
+export const getDuplicates = (scanId: string) => call<DuplicateSet[]>("duplicates", { scanId });
 
-export function trashPaths(scanId: string, paths: string[]): Promise<TrashResponse> {
-  return api("/api/trash", { method: "POST", body: JSON.stringify({ scanId, paths }) });
-}
+export const getFileTypes = (scanId: string, filter: FileFilter) => call<FileTypes>("file_types", { scanId, filter });
 
-export function undoTrash(jobId: string): Promise<TrashResponse> {
-  return api(`/api/trash/${jobId}/undo`, { method: "POST" });
-}
+export const getFiles = (scanId: string, filter: FileFilter, offset: number, limit: number) =>
+  call<Files>("files", { scanId, filter, offset, limit });
 
-/** Shows the item in the file manager (a folder opens, a file is selected). */
-export function openInFolder(path: string): Promise<{ openedPath: string; mode: string }> {
-  return api("/api/open-in-folder", { method: "POST", body: JSON.stringify({ path }) });
-}
+export const getFileDates = (scanId: string, paths: string[]) => call<FileDates[]>("file_dates", { scanId, paths });
 
-/** Opens a folder in the file manager or a file in its default app (files that would run are revealed instead). */
-export function openPath(path: string): Promise<{ openedPath: string; mode: string }> {
-  return api("/api/open-in-folder", { method: "POST", body: JSON.stringify({ path, action: "open" }) });
-}
+/** Moves files to Trash after a moment in which `undoTrash` still works. */
+export const trashPaths = (scanId: string, paths: string[]) => call<TrashJob>("trash", { scanId, paths });
 
-export function pickFolder(purpose: "scan" | "storage" = "scan"): Promise<{ path: string | null }> {
-  return api("/api/pick-folder", { method: "POST", body: JSON.stringify({ purpose }) });
-}
+/** Whether it was in time. */
+export const undoTrash = (jobId: string) => call<boolean>("undo_trash", { jobId });
 
-export function getStorage(): Promise<StorageSettings> {
-  return api("/api/settings/storage");
-}
+/** Shows the item in the file manager: a folder opens, a file is selected. */
+export const openInFolder = (path: string) => call<void>("open_item", { path, action: "reveal" });
 
-export function setKeepScans(keepScans: KeepScans): Promise<StorageSettings> {
-  return api("/api/settings/retention", { method: "POST", body: JSON.stringify({ keepScans }) });
-}
+/** Opens a folder in the file manager, or a file in its app unless that would run it. */
+export const openPath = (path: string) => call<void>("open_item", { path, action: "open" });
 
-export function setStorage(path: string | null): Promise<StorageSettings> {
-  return api("/api/settings/storage", { method: "POST", body: JSON.stringify({ path }) });
-}
+export const pickFolder = (title: string) => call<string | null>("pick_folder", { title });
 
-export interface FileGroupsParams {
-  type: string;
-  q: string;
-  includeFiles?: boolean;
-  limit?: number;
-  groupLimit?: number;
-}
+/** Asks before doing something; `action` is the button that does it. */
+export const confirm = (message: string, action: string) => call<boolean>("confirm", { message, action });
 
-export function getFileGroups(scanId: string, params: FileGroupsParams): Promise<FileGroupsResponse> {
-  const search = new URLSearchParams({
-    type: params.type,
-    q: params.q,
-    limit: String(params.limit ?? 240),
-    includeFiles: String(params.includeFiles ?? false)
-  });
-  if (params.groupLimit) search.set("groupLimit", String(params.groupLimit));
-  return api(`/api/scans/${scanId}/files?${search.toString()}`);
-}
+export const getStorage = () => call<StorageSettings>("storage");
 
-export function getFileGroupFiles(scanId: string, key: string, offset: number, limit = 50): Promise<FilesForGroupResponse> {
-  const search = new URLSearchParams({ key, offset: String(offset), limit: String(limit) });
-  return api(`/api/scans/${scanId}/files/group?${search.toString()}`);
-}
+export const setKeepScans = (keep: KeepScans) => call<StorageSettings>("set_keep_scans", { keep });
 
-export function getTopFiles(
-  scanId: string,
-  params: { key?: string; type?: string; q?: string; limit?: number }
-): Promise<TopFilesResponse> {
-  const search = new URLSearchParams();
-  if (params.key) search.set("key", params.key);
-  if (params.type) search.set("type", params.type);
-  if (params.q) search.set("q", params.q);
-  search.set("limit", String(params.limit ?? 10));
-  return api(`/api/scans/${scanId}/files/top?${search.toString()}`);
-}
+/** For what is drawn before the page is: the title bar, and the next start. */
+export const setTheme = (theme: Theme) => call<null>("set_theme", { theme });
 
-export function getMcp(): Promise<McpSettings> {
-  return api("/api/settings/mcp");
-}
+export const getHiddenFolders = (scanId: string) => call<HiddenFolders | null>("hidden_folders", { scanId });
 
-export function setMcp(enabled: boolean): Promise<McpSettings> {
-  return api("/api/settings/mcp", { method: "POST", body: JSON.stringify({ enabled }) });
-}
+/** Whether macOS hides parts of the home folder, known before any scan. */
+export const needsAccess = () => call<boolean>("needs_access");
+
+export const openPrivacySettings = () => call<null>("open_privacy_settings");
+
+/** null: the usual place. */
+export const setStorage = (folder: string | null) => call<StorageSettings>("set_storage", { folder });
+
+/** What the user pastes into an AI app; null while none may read scans. */
+export const getAgentMessage = () => call<string | null>("agent_message");
+
+/** Lets AI apps in that get the message. */
+export const allowAgents = (copy: boolean) => call<string | null>("allow_agents", { copy });
+
+export const stopAgents = () => call<null>("stop_agents");

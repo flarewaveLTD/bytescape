@@ -1,0 +1,387 @@
+/* ===== Look: flat =====
+   Solid colours, no blur, glow or shadow. The content sits on one sheet next to
+   a plain sidebar; inside it, tone and space separate things, not frames. */
+.title-bar {
+  height: 48px;
+  border-bottom: none;
+}
+.title-bar-name {
+  display: none;
+}
+:root[data-platform="mac"] .title-bar {
+  padding-left: 88px;
+}
+.segmented {
+  height: 32px;
+  padding: 3px;
+  border: none;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.segmented button {
+  border-radius: 7px;
+}
+.btn-ghost.theme-toggle {
+  height: 32px;
+  border: none;
+  background: var(--surface-2);
+}
+.app-body {
+  padding: 0 8px 8px 0;
+}
+.sidebar {
+  border: none;
+  background: transparent;
+}
+.sidebar .nav-item:hover {
+  color: var(--fg) !important;
+}
+.sidebar-disk-card {
+  border: none;
+  background: var(--surface);
+}
+.app-main {
+  overflow: hidden;
+  border: 1px solid var(--border-2);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+/* Bars over the content: one block with the sheet. */
+.scan-bar,
+.status-bar,
+.scan-progress-bar {
+  border: none;
+  border-bottom: 1px solid var(--border-2);
+  background: transparent;
+}
+.scan-bar {
+  padding: 16px 20px;
+}
+.status-bar {
+  padding: 12px 20px;
+}
+.path-input,
+.depth-stepper {
+  border-color: transparent;
+  background: var(--surface-2);
+}
+.path-input:focus-within {
+  border-color: var(--accent);
+}
+
+/* Cards: a tone, not a frame. */
+.card,
+.scan-card,
+.cleanup-card,
+.cleanup-row,
+.duplicate-set,
+.start-place,
+.logs-body {
+  border-color: transparent;
+  border-radius: 16px;
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.cleanup-card {
+  background: var(--ok-soft);
+}
+.cleanup-card:hover,
+.scan-card:hover {
+  border-color: var(--border);
+}
+.cleanup-row.selected,
+.duplicate-file.selected,
+.start-place.selected {
+  background: var(--accent-soft);
+}
+.start-place.selected {
+  border-color: var(--accent);
+}
+.cleanup-list {
+  border: none;
+  background: transparent;
+}
+.cleanup-tabs {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.btn-secondary,
+.btn-ghost,
+.btn-up,
+.icon-btn,
+.row-trash-btn,
+.browse-btn,
+.simple-path-btn,
+.start-other {
+  border-color: transparent;
+  background: var(--inset);
+  color: var(--fg);
+  box-shadow: none;
+}
+.simple-list-row .row-trash-btn,
+.content-row .row-trash-btn {
+  background: transparent;
+  color: var(--fg-3);
+}
+.btn-tinted {
+  border-color: transparent;
+}
+.simple-bar-track {
+  height: 12px;
+  gap: 2px;
+  border-radius: 6px;
+  background: var(--inset);
+}
+
+/* The map is the one place with strong colour. */
+.analyze-advanced-body {
+  gap: 0;
+}
+.treemap-column {
+  border: none;
+  background: transparent;
+}
+.breadcrumb-row {
+  padding: 14px 20px 0;
+}
+.treemap-frame {
+  padding: 12px 20px 20px;
+}
+.treemap-frame-inner {
+  border: none;
+  background: transparent;
+}
+.treemap-tile {
+  border: 2px solid var(--surface);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.treemap-tile:hover {
+  filter: brightness(1.08);
+}
+.detail-panel {
+  border: none;
+  border-left: 1px solid var(--border-2);
+  background: transparent;
+}
+.cleanup-cta {
+  border-color: transparent;
+  background: var(--ok-soft);
+}
+
+.modal-backdrop {
+  background: color-mix(in oklab, var(--bg) 72%, transparent);
+}
+.files-modal,
+.storage-modal {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.trash-toast {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.cleanup-row-icon {
+  background: var(--inset);
+  color: var(--fg-2);
+}
+.checkbox {
+  border-color: var(--fg-3);
+  background: transparent;
+}
+.switch.on .switch-knob {
+  background: var(--accent-fg);
+}
+/* Grey shapes while something is loading, like the ones in index.html. */
+.loading-sheet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+}
+.loading-sheet div {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+.loading-sheet i,
+.start-place-loading {
+  display: block;
+  height: 160px;
+  border-radius: 16px;
+  background: var(--inset);
+  animation: loading 1.3s ease-in-out infinite alternate;
+}
+.loading-sheet .bar {
+  height: 46px;
+}
+.loading-sheet .list {
+  flex: 1;
+}
+.start-place-loading {
+  height: 116px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-sheet i,
+  .start-place-loading {
+    animation: none;
+  }
+}
+
+/* ===== What macOS keeps the scan from reading ===== */
+.hidden-folders {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 16px 18px;
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+.hidden-folders-icon {
+  align-self: flex-start;
+  flex: 0 0 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.hidden-folders-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.hidden-folders-text b {
+  color: var(--fg);
+}
+.hidden-folders-text > b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 15px;
+}
+.hidden-folders ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hidden-folders ul button {
+  padding: 3px 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--inset);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hidden-folders ul .more button {
+  background: none;
+  color: var(--accent-text);
+}
+.hidden-folders ul button:hover {
+  color: var(--accent-text);
+}
+.hidden-folders ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+.hidden-folders ol li {
+  padding: 2px 0;
+}
+.hidden-folders-btn {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* The side panel is narrow: the button gets a line of its own. */
+.detail-panel-cta .hidden-folders {
+  flex-wrap: wrap;
+}
+.detail-panel-cta .hidden-folders-btn {
+  flex: 1 1 100%;
+}
+
+.start-access {
+  width: min(600px, 100%);
+  margin-top: 36px;
+}
+
+/* A protected folder in a list: no size, no bar, no Trash. */
+.hidden-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 20px;
+  border: none;
+  border-top: 1px solid var(--border-2);
+  background: none;
+  color: var(--fg-2);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.hidden-row:hover {
+  background: var(--inset);
+}
+.hidden-row svg {
+  flex: none;
+  color: var(--warn);
+}
+.hidden-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hidden-row b {
+  font-weight: 600;
+  color: var(--fg);
+}
+.hidden-row small {
+  display: block;
+  font-size: 12px;
+}
+.hidden-row em {
+  flex: none;
+  font-size: 12.5px;
+  font-style: normal;
+}
+.detail-panel-contents .hidden-row {
+  gap: 10px;
+  padding: 8px;
+  border-top: none;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.hidden-inside {
+  margin-left: 8px;
+  white-space: nowrap;
+  color: var(--warn);
+}
+.hidden-inside svg {
+  vertical-align: -1px;
+}
+.row-trash-btn:disabled {
+  opacity: 0.3;
+  pointer-events: auto;
+  cursor: default;
+}

@@ -1,7 +1,16 @@
 import type { CSSProperties } from "react";
 import { formatBytes } from "../format";
+import { AskAiIcon, AnalyzeIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, LogsIcon, SparklesIcon } from "./icons";
 
-export type Screen = "analyze" | "cleanup" | "scans" | "logs" | "agents";
+export type Screen = "analyze" | "cleanup" | "scans" | "logs" | "ask-ai";
+
+const NAV: Array<{ screen: Screen; label: string; Icon: typeof AnalyzeIcon }> = [
+  { screen: "analyze", label: "Analyze", Icon: AnalyzeIcon },
+  { screen: "cleanup", label: "Cleanup", Icon: SparklesIcon },
+  { screen: "scans", label: "Scans", Icon: ClockIcon },
+  { screen: "logs", label: "Logs", Icon: LogsIcon },
+  { screen: "ask-ai", label: "Ask AI", Icon: AskAiIcon }
+];
 
 interface SidebarProps {
   collapsed: boolean;
@@ -26,67 +35,10 @@ function navStyle(active: boolean, collapsed: boolean): CSSProperties {
     width: "100%",
     textAlign: "left",
     fontSize: 13.5,
-    fontWeight: active ? 700 : 500,
-    background: active ? "var(--accent-soft)" : "transparent",
-    color: active ? "var(--accent)" : "var(--fg-2)"
+    fontWeight: active ? 600 : 500,
+    background: active ? "var(--nav-active)" : "transparent",
+    color: active ? "var(--fg)" : "var(--fg-2)"
   };
-}
-
-function AnalyzeIcon() {
-  return (
-    <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ flex: "0 0 auto" }}>
-      <rect x={3} y={3} width={8} height={18} rx={1.6} />
-      <rect x={13} y={3} width={8} height={8} rx={1.6} />
-      <rect x={13} y={13} width={8} height={8} rx={1.6} />
-    </svg>
-  );
-}
-
-function CleanupIcon() {
-  return (
-    <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ flex: "0 0 auto" }}>
-      <path d="M12 3l1.6 4L18 8.6l-4.4 1.6L12 15l-1.6-4.8L6 8.6 10.4 7z" />
-      <path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
-    </svg>
-  );
-}
-
-function ScansIcon() {
-  return (
-    <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ flex: "0 0 auto" }}>
-      <circle cx={12} cy={12} r={9} />
-      <polyline points="12 7 12 12 15.5 14" />
-    </svg>
-  );
-}
-
-function LogsIcon() {
-  return (
-    <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ flex: "0 0 auto" }}>
-      <line x1={4} y1={7} x2={20} y2={7} />
-      <line x1={4} y1={12} x2={20} y2={12} />
-      <line x1={4} y1={17} x2={14} y2={17} />
-    </svg>
-  );
-}
-
-function AgentsIcon() {
-  return (
-    <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ flex: "0 0 auto" }}>
-      <rect x={4} y={8} width={16} height={12} rx={2.5} />
-      <line x1={12} y1={4} x2={12} y2={8} />
-      <circle cx={9} cy={14} r={1} />
-      <circle cx={15} cy={14} r={1} />
-    </svg>
-  );
-}
-
-function Chevron({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-      <polyline points={direction === "left" ? "15 18 9 12 15 6" : "9 18 15 12 9 6"} />
-    </svg>
-  );
 }
 
 export function Sidebar({ collapsed, onToggleCollapsed, screen, onSetScreen, reclaimTotalLabel, diskUsage }: SidebarProps) {
@@ -108,27 +60,13 @@ export function Sidebar({ collapsed, onToggleCollapsed, screen, onSetScreen, rec
         ) : null}
       </div>
 
-      <button type="button" className="nav-item" style={navStyle(screen === "analyze", collapsed)} title="Analyze" onClick={() => onSetScreen("analyze")}>
-        <AnalyzeIcon />
-        {!collapsed ? <span>Analyze</span> : null}
-      </button>
-      <button type="button" className="nav-item" style={navStyle(screen === "cleanup", collapsed)} title="Cleanup" onClick={() => onSetScreen("cleanup")}>
-        <CleanupIcon />
-        {!collapsed ? <span style={{ flex: 1, textAlign: "left" }}>Cleanup</span> : null}
-        {!collapsed && reclaimTotalLabel ? <span className="pill pill-ok">{reclaimTotalLabel}</span> : null}
-      </button>
-      <button type="button" className="nav-item" style={navStyle(screen === "scans", collapsed)} title="Scans" onClick={() => onSetScreen("scans")}>
-        <ScansIcon />
-        {!collapsed ? <span>Scans</span> : null}
-      </button>
-      <button type="button" className="nav-item" style={navStyle(screen === "logs", collapsed)} title="Logs" onClick={() => onSetScreen("logs")}>
-        <LogsIcon />
-        {!collapsed ? <span>Logs</span> : null}
-      </button>
-      <button type="button" className="nav-item" style={navStyle(screen === "agents", collapsed)} title="For agents" onClick={() => onSetScreen("agents")}>
-        <AgentsIcon />
-        {!collapsed ? <span>For agents</span> : null}
-      </button>
+      {NAV.map(({ screen: target, label, Icon }) => (
+        <button key={target} type="button" className="nav-item" style={navStyle(screen === target, collapsed)} title={label} onClick={() => onSetScreen(target)}>
+          <Icon />
+          {collapsed ? null : <span style={{ flex: 1 }}>{label}</span>}
+          {!collapsed && target === "cleanup" && reclaimTotalLabel ? <span className="pill pill-ok">{reclaimTotalLabel}</span> : null}
+        </button>
+      ))}
 
       <div style={{ flex: 1 }} />
 
@@ -138,7 +76,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, screen, onSetScreen, rec
             <span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--fg-2)" }}>Scanned</span>
           </div>
           <div style={{ height: 7, borderRadius: 6, background: "var(--inset)", overflow: "hidden" }}>
-            <div style={{ width: "100%", height: "100%", background: "linear-gradient(90deg,var(--accent),#e0709a)" }} />
+            <div style={{ width: "100%", height: "100%", background: "var(--accent)" }} />
           </div>
           <div style={{ marginTop: 8, fontSize: 11, color: "var(--fg-3)" }}>{formatBytes(diskUsage.used)} scanned</div>
         </div>
@@ -152,7 +90,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, screen, onSetScreen, rec
         onClick={onToggleCollapsed}
       >
         <span style={{ width: 16, height: 16, display: "inline-flex", flex: "0 0 auto" }}>
-          <Chevron direction={collapsed ? "right" : "left"} />
+          {collapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}
         </span>
         {!collapsed ? <span>Collapse</span> : null}
       </button>

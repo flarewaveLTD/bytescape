@@ -1,0 +1,31 @@
+[package]
+name = "bytescape-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Scanning, storage and cleanup logic of Bytescape, without any UI."
+
+[dependencies]
+fs4 = "1.1.1"
+log = "0.4.35"
+postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
+rayon = "1.12.0"
+same-file = "1.0.6"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1"
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+trash = "5.4.0"
+uuid = { version = "1.29.3", features = ["v4"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2.191"
+
+[target.'cfg(windows)'.dependencies]
+sysinfo = { version = "0.40.5", default-features = false, features = ["disk"] }
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
+
+[lints]
+workspace = true
