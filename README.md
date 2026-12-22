@@ -6,13 +6,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0-arm64.dmg"><img src="assets/download-macos.svg" alt="Download for macOS (Apple Silicon, .dmg)" width="230"></a>
-  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0.exe"><img src="assets/download-windows.svg" alt="Download for Windows (x64, portable .exe)" width="230"></a>
-  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0.AppImage"><img src="assets/download-linux.svg" alt="Download for Linux (x64, AppImage)" width="230"></a>
+  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1-arm64.dmg"><img src="assets/download-macos.svg" alt="Download for macOS (Apple Silicon, .dmg)" width="230"></a>
+  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1.exe"><img src="assets/download-windows.svg" alt="Download for Windows (x64, portable .exe)" width="230"></a>
+  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1.AppImage"><img src="assets/download-linux.svg" alt="Download for Linux (x64, AppImage)" width="230"></a>
 </p>
 <p align="center">
   <a href="https://github.com/flarewaveLTD/bytescape/releases/latest"><img src="assets/download-all.svg" alt="All downloads and versions" width="170"></a>
-  <br><sub>v2.0.0 · signed and notarized for macOS, see the <a href="#download">install notes</a> for Windows and Linux</sub>
+  <br><sub>v2.0.1 · signed and notarized for macOS, see the <a href="#download">install notes</a> for Windows and Linux</sub>
 </p>
 
 # Bytescape
@@ -55,13 +55,13 @@ See what is eating your disk. Bytescape scans a folder or a whole drive, draws i
 
 ## Download
 
-Download the current version (2.0.0) directly, or browse all versions on [Releases](https://github.com/flarewaveLTD/bytescape/releases):
+Download the current version (2.0.1) directly, or browse all versions on [Releases](https://github.com/flarewaveLTD/bytescape/releases):
 
 | Platform | Download |
 | --- | --- |
-| macOS (Apple Silicon) | [Bytescape-2.0.0-arm64.dmg](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0-arm64.dmg) or [.zip](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0-arm64-mac.zip) |
-| Windows (x64) | [Bytescape-2.0.0.exe](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0.exe) (portable, no install) |
-| Linux (x64) | [Bytescape-2.0.0.AppImage](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0.AppImage) or [.deb](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.0/Bytescape-2.0.0-amd64.deb) |
+| macOS (Apple Silicon) | [Bytescape-2.0.1-arm64.dmg](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1-arm64.dmg) or [.zip](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1-arm64-mac.zip) |
+| Windows (x64) | [Bytescape-2.0.1.exe](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1.exe) (portable, no install) |
+| Linux (x64) | [Bytescape-2.0.1.AppImage](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1.AppImage) or [.deb](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/Bytescape-2.0.1-amd64.deb) |
 
 The macOS build is signed with a Developer ID and notarized by Apple, so it opens like any other app. The Windows and Linux builds are not signed yet:
 
