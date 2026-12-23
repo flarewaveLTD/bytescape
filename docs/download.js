@@ -2,28 +2,28 @@
 (function () {
   "use strict";
 
-  const BASE = "https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.1/";
+  const BASE = "https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.2/";
   const BUILDS = {
     mac: {
       label: "macOS",
-      file: "Bytescape-2.0.1-arm64.dmg",
+      file: "Bytescape-2.0.2-arm64.dmg",
       size: "5 MB",
-      alt: { name: ".zip", file: "Bytescape-2.0.1-arm64-mac.zip" },
-      note: "For Macs with Apple Silicon, signed and notarized by Apple. Version 2.0.1, free and open source."
+      alt: { name: ".zip", file: "Bytescape-2.0.2-arm64-mac.zip" },
+      note: "For Macs with Apple Silicon, signed and notarized by Apple. Version 2.0.2, free and open source."
     },
     windows: {
       label: "Windows",
-      file: "Bytescape-2.0.1.exe",
+      file: "Bytescape-2.0.2.exe",
       size: "15 MB",
       alt: null,
-      note: "For 64-bit Windows. A single portable file, nothing to install. Version 2.0.1, free and open source."
+      note: "For 64-bit Windows. A single portable file, nothing to install. Version 2.0.2, free and open source."
     },
     linux: {
       label: "Linux",
-      file: "Bytescape-2.0.1.AppImage",
+      file: "Bytescape-2.0.2.AppImage",
       size: "81 MB",
-      alt: { name: ".deb", file: "Bytescape-2.0.1-amd64.deb" },
-      note: "For 64-bit Linux. Version 2.0.1, free and open source."
+      alt: { name: ".deb", file: "Bytescape-2.0.2-amd64.deb" },
+      note: "For 64-bit Linux. Version 2.0.2, free and open source."
     }
   };
 

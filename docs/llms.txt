@@ -1,6 +1,6 @@
 # Bytescape
 
-> Bytescape is a free, open source (MIT) disk space analyzer for Mac, Windows and Linux. It shows what takes the space on a disk, biggest first, as a list or a treemap, and helps to clean it up. Made by Flarewave AI Limited. Current version: 2.0.1 (22 December 2026).
+> Bytescape is a free, open source (MIT) disk space analyzer for Mac, Windows and Linux. It shows what takes the space on a disk, biggest first, as a list or a treemap, and helps to clean it up. Made by Flarewave AI Limited. Current version: 2.0.2 (22 December 2026).
 
 - Price: free. No paid version, account, ads or analytics.
 - Systems: Macs with Apple Silicon (not Intel), 64-bit Windows 10 and 11, 64-bit Linux from Ubuntu 22.04 or Debian 12 on.
@@ -38,7 +38,7 @@ Windows SmartScreen warns about new apps that are not signed, and the Windows ve
 
 ### How can I check that my download is the original?
 
-Each release lists the SHA-256 checksum of every file on the releases page. Compute it for your file and compare the two. Mac: shasum -a 256 Bytescape-2.0.1-arm64.dmg. Windows: certutil -hashfile Bytescape-2.0.1.exe SHA256. Linux: sha256sum Bytescape-2.0.1.AppImage.
+Each release lists the SHA-256 checksum of every file on the releases page. Compute it for your file and compare the two. Mac: shasum -a 256 Bytescape-2.0.2-arm64.dmg. Windows: certutil -hashfile Bytescape-2.0.2.exe SHA256. Linux: sha256sum Bytescape-2.0.2.AppImage.
 
 ### Does Bytescape send my data anywhere?
 
