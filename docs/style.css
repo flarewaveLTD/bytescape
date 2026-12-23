@@ -173,6 +173,38 @@ code {
   color: var(--fg);
 }
 
+.top-nav {
+  align-items: center;
+}
+
+.top-social {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.top-nav .top-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px 0 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.top-nav .top-button:hover {
+  box-shadow: inset 0 0 0 1px var(--fg-3);
+}
+
+.top-nav .top-icon {
+  width: 38px;
+  padding: 0;
+}
+
 /* Hero */
 .hero {
   padding-top: clamp(28px, 6vw, 72px);
@@ -764,6 +796,20 @@ h3 {
 }
 
 @media (max-width: 520px) {
+  .top-nav .top-button {
+    width: 38px;
+    padding: 0;
+  }
+
+  /* The icon says it; the word stays for screen readers. */
+  .top-nav .top-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
   body {
     font-size: 16px;
   }
