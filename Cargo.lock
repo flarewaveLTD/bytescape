@@ -429,7 +429,7 @@ dependencies = [
 
 [[package]]
 name = "bytescape"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "bytescape-core",
  "bytescape-mcp",
@@ -448,7 +448,7 @@ dependencies = [
 
 [[package]]
 name = "bytescape-core"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "fs4",
  "libc",
@@ -468,7 +468,7 @@ dependencies = [
 
 [[package]]
 name = "bytescape-mcp"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "axum",
  "bytescape-core",

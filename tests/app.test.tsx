@@ -272,6 +272,22 @@ test("files by type: a group opens, loads more, and the filter narrows it", asyn
   await waitFor(() => expect(asked("file_types").at(-1)).toEqual({ scanId: "scan-1", filter: { category: "videos", extension: "" } }));
 });
 
+test("files by type: the View files button opens and hides the list", async () => {
+  const user = start({
+    file_types: () => ({ all: { count: 1, totalSize: MB }, categories: [], extensions: [{ ...MOV, count: 1 }] }),
+    files: () => ({
+      count: 1,
+      totalSize: MB,
+      files: [{ path: "/clip.mov", name: "clip.mov", size: MB, modifiedAt: 1, category: "videos", extension: "mov" }]
+    })
+  });
+  await user.click(await screen.findByText("Break down by file type"));
+  await user.click(await screen.findByText("View files"));
+  expect(await screen.findByText("clip.mov")).toBeTruthy();
+  await user.click(screen.getByText("Hide"));
+  expect(screen.queryByText("clip.mov")).toBeNull();
+});
+
 test("cleanup ticks only what is safe and moves just that", async () => {
   const user = start({ trash: () => JOB });
   await user.click(await screen.findByTitle("Cleanup"));

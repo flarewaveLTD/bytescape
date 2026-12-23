@@ -242,7 +242,14 @@ export function FilesByTypeModal({ open, scan, onClose }: FilesByTypeModalProps)
                     >
                       Copy top 10
                     </button>
-                    <button type="button" className="btn-secondary" onClick={(event) => event.stopPropagation()}>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        toggleGroup(group);
+                      }}
+                    >
                       {isOpen ? "Hide" : "View files"}
                     </button>
                   </div>

@@ -1,6 +1,6 @@
 {
   "name": "bytescape",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "private": true,
   "license": "MIT",
   "description": "See what is eating your disk: a fast, local treemap disk space analyzer with safe cleanup.",
