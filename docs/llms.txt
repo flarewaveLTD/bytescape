@@ -67,3 +67,4 @@ Yes. WinDirStat runs on Windows only. Bytescape shows a similar map of your disk
 - [Source code](https://github.com/flarewaveLTD/bytescape): Rust and Tauri
 - [Privacy policy](https://bytescape.flarewave.io/privacy)
 - [Terms](https://bytescape.flarewave.io/terms)
+- [News on X](https://x.com/NullHippothesis)
