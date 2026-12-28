@@ -80,6 +80,8 @@ npm test         # all tests: Rust and the window
 npm run lint
 ```
 
+`scripts/dist-linux.sh` makes the Linux files in Docker, on a Mac too: the `.deb`, the AppImage and its `.zsync`, which AppImage managers use to update the app.
+
 | Folder | What is in it |
 | --- | --- |
 | `core` | Scanning, saved scans, cleanup rules, Trash. No UI. |
