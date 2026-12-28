@@ -36,7 +36,22 @@ security list-keychains -d user -s "$KEYCHAIN" "${original[@]}"
 cd "$(dirname "$0")/.."
 # Error messages name source files: without this, with the home folder of who built it.
 export RUSTFLAGS="--remap-path-prefix=$HOME=~"
-npm run build -- --bundles app,dmg
+# On a busy Mac the system holds on to the new disk image for longer than Tauri waits. The app is signed
+# and notarized by then, so only the image is made again, with more patience.
+# After a stop at the image: scripts/dist-mac-signed.sh --image-only
+finish_image() {
+  local bundle=$PWD/target/release/bundle version=$(node -p 'require("./package.json").version')
+  local name="Bytescape_${version}_aarch64.dmg"
+  xcrun stapler validate "$bundle/macos/Bytescape.app"
+  hdiutil info | awk '/^image-path/ { ours = index($0, "Bytescape_") } ours && /\/Volumes\// { print $1 }' | while read -r disk; do hdiutil detach "$disk"; done
+  rm -f "$bundle"/macos/*.dmg
+  sed -i '' 's/^MAXIMUM_UNMOUNTING_ATTEMPTS=.*/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$bundle/dmg/bundle_dmg.sh"
+  (cd "$bundle/macos" && "$bundle/dmg/bundle_dmg.sh" --volname Bytescape --icon Bytescape.app 180 170 --app-drop-link 480 170 \
+    --window-size 660 400 --hide-extension Bytescape.app --volicon "$bundle/dmg/icon.icns" "$name" Bytescape.app)
+  mv "$bundle/macos/$name" "$bundle/dmg/$name"
+  codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$bundle/dmg/$name"
+}
+if [[ ${1:-} == --image-only ]]; then finish_image; else npm run build -- --bundles app,dmg || finish_image; fi
 
 # Tauri notarizes the app, not the disk image around it: a download is checked as a whole.
 version=$(node -p 'require("./package.json").version')
