@@ -6,13 +6,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.2/Bytescape-2.0.2-arm64.dmg"><img src="assets/download-macos.svg" alt="Download for macOS (Apple Silicon, .dmg)" width="230"></a>
-  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.2/Bytescape-2.0.2.exe"><img src="assets/download-windows.svg" alt="Download for Windows (x64, portable .exe)" width="230"></a>
-  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.2/Bytescape-2.0.2.AppImage"><img src="assets/download-linux.svg" alt="Download for Linux (x64, AppImage)" width="230"></a>
+  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.3/Bytescape-2.0.3-arm64.dmg"><img src="assets/download-macos.svg" alt="Download for macOS (Apple Silicon, .dmg)" width="230"></a>
+  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.3/Bytescape-2.0.3.exe"><img src="assets/download-windows.svg" alt="Download for Windows (x64, portable .exe)" width="230"></a>
+  <a href="https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.3/Bytescape-2.0.3.AppImage"><img src="assets/download-linux.svg" alt="Download for Linux (x64, AppImage)" width="230"></a>
 </p>
 <p align="center">
   <a href="https://github.com/flarewaveLTD/bytescape/releases/latest"><img src="assets/download-all.svg" alt="All downloads and versions" width="170"></a>
-  <br><sub>v2.0.2 · signed and notarized for macOS, see the <a href="#download">install notes</a> for Windows and Linux</sub>
+  <br><sub>v2.0.3 · signed and notarized for macOS, see the <a href="#download">install notes</a> for Windows and Linux</sub>
 </p>
 
 # Bytescape
@@ -55,18 +55,18 @@ See what is eating your disk. Bytescape scans a folder or a whole drive, draws i
 
 ## Download
 
-Download the current version (2.0.2) directly, or browse all versions on [Releases](https://github.com/flarewaveLTD/bytescape/releases):
+Download the current version (2.0.3) directly, or browse all versions on [Releases](https://github.com/flarewaveLTD/bytescape/releases):
 
 | Platform | Download |
 | --- | --- |
-| macOS (Apple Silicon) | [Bytescape-2.0.2-arm64.dmg](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.2/Bytescape-2.0.2-arm64.dmg) or [.zip](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.2/Bytescape-2.0.2-arm64-mac.zip) |
-| Windows (x64) | [Bytescape-2.0.2.exe](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.2/Bytescape-2.0.2.exe) (portable, no install) |
-| Linux (x64) | [Bytescape-2.0.2.AppImage](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.2/Bytescape-2.0.2.AppImage) or [.deb](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.2/Bytescape-2.0.2-amd64.deb) |
+| macOS (Apple Silicon) | [Bytescape-2.0.3-arm64.dmg](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.3/Bytescape-2.0.3-arm64.dmg) or [.zip](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.3/Bytescape-2.0.3-arm64-mac.zip) |
+| Windows (x64) | [Bytescape-2.0.3.exe](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.3/Bytescape-2.0.3.exe) (portable, no install) |
+| Linux (x64) | [Bytescape-2.0.3.AppImage](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.3/Bytescape-2.0.3.AppImage) or [.deb](https://github.com/flarewaveLTD/bytescape/releases/download/v2.0.3/Bytescape-2.0.3-amd64.deb) |
 
 The macOS build is signed with a Developer ID and notarized by Apple, so it opens like any other app. The Windows and Linux builds are not signed yet:
 
 - **Windows** SmartScreen may warn: choose **More info**, then **Run anyway**. The app uses Microsoft WebView2, which is part of Windows 11 and of Windows 10 with its updates.
-- **Linux**: make the AppImage executable with `chmod +x Bytescape-*.AppImage`, or install the `.deb` with `sudo apt install ./Bytescape-*.deb`. Both need Ubuntu 22.04, Debian 12 or newer.
+- **Linux**: make the AppImage executable with `chmod +x Bytescape-*.AppImage`, or install the `.deb` with `sudo apt install ./Bytescape-*.deb`. Both need Ubuntu 22.04, Debian 12 or newer. AppImageUpdate and AppManager can update the AppImage from 2.0.3 on.
 
 ## Build from source
 
