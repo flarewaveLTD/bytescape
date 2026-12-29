@@ -10,6 +10,13 @@ ignore = [
     "RUSTSEC-2026-0370",
     "RUSTSEC-2026-0371",
     "RUSTSEC-2026-0372",
+
+    # Until 2027-01-11, when the fixed versions are 14 days old: then update both and remove these.
+    # Linux only. Another program of the same user can make a second launch wait until the
+    # first window is closed. The open window keeps working, and no data is read or changed.
+    { id = "RUSTSEC-2026-0724", reason = "fixed in zbus 5.19.1, released 2026-12-28" },
+    # Linux only, through gtk. Withdrawn for a bug in `apply_mut`, which nothing here calls.
+    { crate = "field-offset@0.3.6", reason = "fixed in 0.3.8, released 2026-12-27" },
 ]
 
 [licenses]
